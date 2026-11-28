@@ -869,7 +869,7 @@ body:not(.authenticated) .topnav,body:not(.authenticated) .shell{display:none!im
           </label>
           <label class="release-wide">ملاحظات الإصدار<textarea id="release-notes" rows="3" maxlength="12000" placeholder="اكتب التحسينات والإصلاحات..."></textarea></label>
         </div>
-        <div class="release-actions"><button class="btn btn-fill" id="release-create" type="submit">حفظ كمسودة</button><span id="release-form-status" class="release-hint">لا يتم النشر تلقائياً.</span></div>
+        <div class="release-actions"><button class="btn btn-fill" id="release-create" type="submit">حفظ كمسودة</button><button class="btn" id="release-cancel-edit" type="button" hidden>إلغاء التعديل</button><span id="release-form-status" class="release-hint">لا يتم النشر تلقائياً.</span></div>
       </form>
       <div class="table-scroll release-table">
         <table class="data-table">
@@ -903,7 +903,7 @@ body:not(.authenticated) .topnav,body:not(.authenticated) .shell{display:none!im
 (()=> {
 const sb=window.supabase.createClient("https://ganqdgstfriegfwainoz.supabase.co","sb_publishable_yOn2frVZ8pJlzscXrzwZpw_8BeGXa1L");
 const $=s=>document.querySelector(s), esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const dt=v=>v?new Date(v).toLocaleDateString("ar"):"—";let devices=[],plans=[],servers=[],releases=[];
+const dt=v=>v?new Date(v).toLocaleDateString("ar"):"—";let devices=[],plans=[],servers=[],releases=[],editingReleaseId=null;
 async function api(action,payload={}){const {data,error}=await sb.functions.invoke("admin-api",{body:{action,payload}});if(error)throw error;if(data?.error)throw Error(data.error+(data.detail?": "+data.detail:""));return data?.data??data;}
 async function load(){
 const s=await api("dashboard.summary"),n=[s.devices,s.activeDevices,s.expiredSubscriptions,s.activeServers];
@@ -917,7 +917,34 @@ $(".hosts").innerHTML=servers.map(s=>'<div class="host-card"><div class="host-he
 const targetSelect=$("#release-target-devices");
 if(targetSelect){const selected=new Set(Array.from(targetSelect.selectedOptions).map(o=>o.value));targetSelect.innerHTML=devices.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.device_uid)+' · '+esc(d.device_name||d.model||d.platform)+'</option>').join("");Array.from(targetSelect.options).forEach(o=>o.selected=selected.has(o.value));}
 const releaseRows=$("#releaseRows");
-if(releaseRows){releaseRows.innerHTML=releases.length?releases.map(r=>{const state=r.status==="published"?"منشور":r.status==="disabled"?"متوقف":"مسودة",cls=r.status==="published"?"pill-ok":r.status==="disabled"?"pill-bad":"pill-warn",targets=(r.app_release_targets||[]).length?("أجهزة محددة: "+r.app_release_targets.length):"كل الأجهزة";return '<tr><td class="mono">'+esc(r.version_name)+' · '+esc(r.version_code)+'</td><td>'+esc(r.channel)+'</td><td>'+esc(targets)+'<br>'+esc(r.target_platform)+' / '+esc((r.target_abis||["all"]).join(", "))+'</td><td>'+ (r.update_policy==="mandatory"?"إجباري":"اختياري")+'</td><td><span class="pill '+cls+'">'+state+'</span></td><td>'+dt(r.published_at)+'</td><td>'+(r.status==="draft"?'<button data-release-publish="'+esc(r.id)+'">نشر</button>':'')+(r.status==="published"?'<button data-release-disable="'+esc(r.id)+'">إيقاف</button>':'')+'</td></tr>'}).join(""):'<tr><td colspan="7">لا توجد إصدارات بعد. أنشئ أول إصدار كمسودة.</td></tr>';
+if(releaseRows){releaseRows.innerHTML=releases.length?releases.map(r=>{const state=r.status==="published"?"منشور":r.status==="disabled"?"متوقف":"مسودة",cls=r.status==="published"?"pill-ok":r.status==="disabled"?"pill-bad":"pill-warn",targets=(r.app_release_targets||[]).length?("أجهزة محددة: "+r.app_release_targets.length):"كل الأجهزة";return '<tr><td class="mono">'+esc(r.version_name)+' · '+esc(r.version_code)+'</td><td>'+esc(r.channel)+'</td><td>'+esc(targets)+'<br>'+esc(r.target_platform)+' / '+esc((r.target_abis||["all"]).join(", "))+'</td><td>'+ (r.update_policy==="mandatory"?"إجباري":"اختياري")+'</td><td><span class="pill '+cls+'">'+state+'</span></td><td>'+dt(r.published_at)+'</td><td>'+(r.status==="draft"?'<button data-release-edit="'+esc(r.id)+'">تعديل</button><button data-release-publish="'+esc(r.id)+'">نشر</button>':'')+(r.status==="published"?'<button data-release-disable="'+esc(r.id)+'">إيقاف</button>':'')+'</td></tr>'}).join(""):'<tr><td colspan="7">لا توجد إصدارات بعد. أنشئ أول إصدار كمسودة.</td></tr>';
+releaseRows.querySelectorAll("[data-release-edit]").forEach(b=>b.onclick=()=>{
+const r=releases.find(x=>x.id===b.dataset.releaseEdit);if(!r)return;
+editingReleaseId=r.id;
+$("#release-version-name").value=r.version_name||"";
+$("#release-version-code").value=r.version_code||"";
+$("#release-channel").value=r.channel||"stable";
+$("#release-policy").value=r.update_policy||"optional";
+$("#release-platform").value=r.target_platform||"all";
+$("#release-abi").value=(r.target_abis||["all"])[0]||"all";
+$("#release-apk-url").value=r.apk_url||"";
+$("#release-page-url").value=r.release_url||"";
+$("#release-sha256").value=r.sha256||"";
+$("#release-min-code").value=r.min_supported_version_code||0;
+$("#release-size").value=r.apk_size_bytes||"";
+$("#release-notes").value=r.release_notes||"";
+const ids=new Set((r.app_release_targets||[]).map(x=>x.device_id));
+Array.from($("#release-target-devices").options).forEach(o=>o.selected=ids.has(o.value));
+$("#release-create").textContent="حفظ التعديلات";
+$("#release-cancel-edit").hidden=false;
+$("#release-form-status").textContent="تعديل مسودة الإصدار "+r.version_name;
+$("#release-form").scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("#release-cancel-edit").onclick=()=>{
+editingReleaseId=null;$("#release-form").reset();$("#release-min-code").value="0";
+$("#release-create").textContent="حفظ كمسودة";$("#release-cancel-edit").hidden=true;
+$("#release-form-status").textContent="لا يتم النشر تلقائياً.";
+};
 releaseRows.querySelectorAll("[data-release-publish]").forEach(b=>b.onclick=async()=>{if(!confirm("نشر هذا الإصدار للأجهزة المستهدفة؟"))return;try{await api("releases.publish",{id:b.dataset.releasePublish});await load()}catch(e){alert(e.message)}});
 releaseRows.querySelectorAll("[data-release-disable]").forEach(b=>b.onclick=async()=>{if(!confirm("إيقاف هذا الإصدار ومنع تقديمه للأجهزة؟"))return;try{await api("releases.disable",{id:b.dataset.releaseDisable});await load()}catch(e){alert(e.message)}});
 }
@@ -934,7 +961,7 @@ sb.auth.getSession().then(({data})=>{if(data.session)signedIn(data.session.user)
 sb.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"||!session){document.body.classList.remove("authenticated");$("#nova-login").style.display="grid"}});
 document.querySelectorAll(".btn").forEach(b=>{if(b.textContent.includes("إضافة جهاز"))b.onclick=async()=>{const uid=prompt("Device ID");if(!uid)return;const name=prompt("اسم الجهاز")||"";try{await api("devices.create",{device_uid:uid,device_name:name,platform:"android_tv"});await load()}catch(e){alert(e.message)}};if(b.textContent.includes("إضافة هوست"))b.onclick=async()=>{const name=prompt("اسم الهوست");if(!name)return;const server_url=prompt("رابط الخادم");if(!server_url)return;try{await api("servers.create",{name,server_url});await load()}catch(e){alert(e.message)}};if(b.textContent.includes("إضافة اشتراك"))b.onclick=async()=>{if(!devices.length||!plans.length){alert("أضف جهازاً وخطة أولاً");return}const uid=prompt("أدخل Device ID");const d=devices.find(x=>x.device_uid===uid);if(!d){alert("الجهاز غير موجود");return}const choice=Number(prompt(plans.map((p,i)=>(i+1)+": "+p.name+" ("+p.duration_days+" يوم)").join("\n")+"\nاختر رقم الخطة"));const p=plans[choice-1];if(!p)return;try{await api("subscriptions.create",{device_id:d.id,plan_id:p.id});await load()}catch(e){alert(e.message)}};if(b.textContent.includes("تصدير التقرير"))b.onclick=()=>{const csv=["Device ID,Name,Platform,Status",...devices.map(d=>[d.device_uid,d.device_name||"",d.platform,d.status].map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(","))].join("\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}));a.download="nova-devices.csv";a.click();URL.revokeObjectURL(a.href)}});
 const releaseForm=$("#release-form");
-if(releaseForm)releaseForm.onsubmit=async e=>{e.preventDefault();const button=$("#release-create"),status=$("#release-form-status");button.disabled=true;button.textContent="جارٍ الحفظ...";status.textContent="التحقق من بيانات الإصدار...";const selected=Array.from($("#release-target-devices").selectedOptions).map(o=>o.value);const payload={version_name:$("#release-version-name").value.trim(),version_code:Number($("#release-version-code").value),channel:$("#release-channel").value,update_policy:$("#release-policy").value,target_platform:$("#release-platform").value,target_abis:[$("#release-abi").value],apk_url:$("#release-apk-url").value.trim(),release_url:$("#release-page-url").value.trim(),sha256:$("#release-sha256").value.trim().toLowerCase(),min_supported_version_code:Number($("#release-min-code").value||0),apk_size_bytes:$("#release-size").value?Number($("#release-size").value):null,target_device_ids:selected,release_notes:$("#release-notes").value};try{await api("releases.create",payload);releaseForm.reset();$("#release-min-code").value="0";status.textContent="تم حفظ الإصدار كمسودة. راجعه قبل النشر.";await load()}catch(error){status.textContent="تعذر الحفظ: "+error.message;alert(error.message)}finally{button.disabled=false;button.textContent="حفظ كمسودة"}};
+if(releaseForm)releaseForm.onsubmit=async e=>{e.preventDefault();const button=$("#release-create"),status=$("#release-form-status");button.disabled=true;button.textContent="جارٍ الحفظ...";status.textContent="التحقق من بيانات الإصدار...";const selected=Array.from($("#release-target-devices").selectedOptions).map(o=>o.value);const payload={version_name:$("#release-version-name").value.trim(),version_code:Number($("#release-version-code").value),channel:$("#release-channel").value,update_policy:$("#release-policy").value,target_platform:$("#release-platform").value,target_abis:[$("#release-abi").value],apk_url:$("#release-apk-url").value.trim(),release_url:$("#release-page-url").value.trim(),sha256:$("#release-sha256").value.trim().toLowerCase(),min_supported_version_code:Number($("#release-min-code").value||0),apk_size_bytes:$("#release-size").value?Number($("#release-size").value):null,target_device_ids:selected,release_notes:$("#release-notes").value};try{if(editingReleaseId){await api("releases.update",{...payload,id:editingReleaseId});editingReleaseId=null;button.textContent="حفظ كمسودة";$("#release-cancel-edit").hidden=true;status.textContent="تم تحديث المسودة بنجاح."}else{await api("releases.create",payload);status.textContent="تم حفظ الإصدار كمسودة. راجعه قبل النشر."}releaseForm.reset();$("#release-min-code").value="0";await load()}catch(error){status.textContent="تعذر الحفظ: "+error.message;alert(error.message)}finally{button.disabled=false;button.textContent=editingReleaseId?"حفظ التعديلات":"حفظ كمسودة"}};
 const search=$("#search");if(search)search.oninput=()=>document.querySelectorAll("#deviceRows tr").forEach(r=>r.style.display=r.innerText.toLowerCase().includes(search.value.toLowerCase())?"":"none");
 })();
 </script></body>

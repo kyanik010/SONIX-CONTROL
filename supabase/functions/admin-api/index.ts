@@ -456,6 +456,11 @@ Deno.serve(async (req: Request) => {
         }
         if (patch.apk_url !== undefined && !/^https:\/\//i.test(String(patch.apk_url))) return fail("invalid_apk_url");
         if (patch.release_url !== undefined && !/^https:\/\//i.test(String(patch.release_url))) return fail("invalid_release_url");
+        if (payload.sha256 !== undefined) {
+          const sha256 = String(payload.sha256).trim().toLowerCase();
+          if (!/^[0-9a-f]{64}$/.test(sha256)) return fail("invalid_release_sha256");
+          patch.sha256 = sha256;
+        }
         if (patch.release_notes !== undefined) patch.release_notes = String(patch.release_notes).slice(0,12000);
         patch.updated_at = new Date().toISOString();
         const { data, error } = await db.from("app_releases").update(patch).eq("id", id).select().single();
