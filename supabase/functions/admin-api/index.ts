@@ -821,33 +821,74 @@ Deno.serve(async (req: Request) => {
             String(c?.type ?? "").toLowerCase() === "tv" &&
             !(Array.isArray(c?.extra) && c.extra.some((e: Record<string, unknown>) => e?.name === "search" && e?.isRequired === true))
           );
-          const targetCatalog = tvCatalogs.find((c: Record<string, unknown>) => String(c?.id ?? "").toLowerCase() === "vavoo_tv_ar")
-            ?? tvCatalogs.find((c: Record<string, unknown>) => String(c?.id ?? "").toLowerCase() === "vavoo_tv_home_ar")
-            ?? tvCatalogs.find((c: Record<string, unknown>) => String(c?.id ?? "").toLowerCase().endsWith("_ar"))
-            ?? tvCatalogs.find((c: Record<string, unknown>) => /arab|عرب/i.test(String(c?.name ?? "")))
-            ?? tvCatalogs[0];
-          if (!targetCatalog) return fail("arabia_catalog_not_found", 404);
-          const baseUrl = targetUrl.replace(/\/manifest\.json(?:\?.*)?$/i, "").replace(/\/+$/, "");
-          const catUrl = `${baseUrl}/catalog/${encodeURIComponent(String(targetCatalog.type || "tv"))}/${encodeURIComponent(String(targetCatalog.id))}.json`;
-          if (!isSafePublicAddonUrl(catUrl)) return fail("unsafe_catalog_url");
-          const catResp = await fetch(catUrl, { signal: abortCtrl.signal });
-          if (!catResp.ok) return fail("catalog_fetch_failed", 502, `HTTP ${catResp.status}`);
-          const catJson = await catResp.json();
-          const metas = Array.isArray(catJson?.metas) ? catJson.metas : [];
-          const seenNames = new Set<string>();
-          const extracted: Array<{ id: string; name: string; brand: "bein_sports" | "alwan" }> = [];
-          for (const m of metas) {
-            const name = String(m?.name ?? m?.title ?? "").trim();
-            if (!name) continue;
-            const genres = Array.isArray(m?.genres) ? m.genres.map(String) : (Array.isArray(m?.genre) ? m.genre.map(String) : []);
-            const brand = classifySonixAddonAudioBrand(name, genres);
-            if (!brand) continue;
-            const normKey = normalizeAddonText(name);
-            if (seenNames.has(normKey)) continue;
-            seenNames.add(normKey);
-            extracted.push({ id: String(m?.id ?? name), name, brand });
-          }
-          return reply({ data: { channels: extracted, catalog_name: String(targetCatalog.name ?? targetCatalog.id) } });
+          // The legacy vavoo_tv_ar catalog may expose a reduced/aliased set of
+          // meta names. The app can see the full Arabic channel names in the
+          // home catalog, so inspect the Arabic TV catalogs and use the one
+          // that actually returns the richest set of supported audio channels.
+          const arabicCatalogs = tvCatalogs
+            .filter((c: Record<string, unknown>) => {
+              const id = String(c?.id ?? "").toLowerCase();
+              const name = String(c?.name ?? "");
+              return id === "vavoo_tv_home_ar" || id === "vavoo_tv_ar" ||
+                id.endsWith("_ar") || /arab|عرب/i.test(name);
+            })
+            .sort((a: Record<string, unknown>, b: Record<string, unknown>) => {
+              const rank = (c: Record<string, unknown>) => {
+                const id = String(c?.id ?? "").toLowerCase();
+                return id === "vavoo_tv_home_ar" ? 0 : id === "vavoo_tv_ar" ? 1 : 2;
+              };
+              return rank(a) - rank(b);
+            })
+            .slice(0, 5);
+          if (!arabicCatalogs.length) return fail("arabia_catalog_not_found", 404);
+          const baseUrl = targetUrl.replace(/\\/manifest\\.json(?:\\?.*)?$/i, "").replace(/\\/+$/, "");
+          const catalogResults = await Promise.all(arabicCatalogs.map(async (catalog: Record<string, unknown>) => {
+            const catalogId = String(catalog.id ?? "");
+            const catUrl = `${baseUrl}/catalog/${encodeURIComponent(String(catalog.type || "tv"))}/${encodeURIComponent(catalogId)}.json`;
+            if (!isSafePublicAddonUrl(catUrl)) return null;
+            try {
+              const catResp = await fetch(catUrl, { signal: abortCtrl.signal });
+              if (!catResp.ok) return null;
+              const catJson = await catResp.json();
+              const metas = Array.isArray(catJson?.metas) ? catJson.metas : [];
+              const seenNames = new Set<string>();
+              const channels: Array<{ id: string; name: string; brand: "bein_sports" | "alwan" }> = [];
+              for (const meta of metas) {
+                // Keep the addon's original meta.name verbatim. Do not replace
+                // it with a brand label, category, generated title, or index.
+                const name = String(meta?.name ?? "").trim();
+                if (!name) continue;
+                const genres = Array.isArray(meta?.genres)
+                  ? meta.genres.map(String)
+                  : (Array.isArray(meta?.genre) ? meta.genre.map(String) : []);
+                const brand = classifySonixAddonAudioBrand(name, genres);
+                if (!brand) continue;
+                const key = normalizeAddonText(name);
+                if (seenNames.has(key)) continue;
+                seenNames.add(key);
+                channels.push({ id: String(meta?.id ?? name), name, brand });
+              }
+              return {
+                catalog_id: catalogId,
+                catalog_name: String(catalog.name ?? catalogId),
+                channels
+              };
+            } catch {
+              return null;
+            }
+          }));
+          const usableResults = catalogResults.filter((x): x is NonNullable<typeof x> => x !== null);
+          if (!usableResults.length) return fail("catalog_fetch_failed", 502);
+          usableResults.sort((a, b) => b.channels.length - a.channels.length);
+          const selectedCatalog = usableResults[0];
+          if (!selectedCatalog.channels.length) return fail("audio_channels_not_found", 404);
+          return reply({
+            data: {
+              channels: selectedCatalog.channels,
+              catalog_name: selectedCatalog.catalog_name,
+              catalog_id: selectedCatalog.catalog_id
+            }
+          });
         } finally {
           clearTimeout(timer);
         }
