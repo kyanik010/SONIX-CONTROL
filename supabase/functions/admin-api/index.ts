@@ -841,7 +841,7 @@ Deno.serve(async (req: Request) => {
             })
             .slice(0, 5);
           if (!arabicCatalogs.length) return fail("arabia_catalog_not_found", 404);
-          const baseUrl = targetUrl.replace(/\\/manifest\\.json(?:\\?.*)?$/i, "").replace(/\\/+$/, "");
+          const baseUrl = targetUrl.replace(/\/manifest\.json(?:\?.*)?$/i, "").replace(/\/+$/, "");
           const catalogResults = await Promise.all(arabicCatalogs.map(async (catalog: Record<string, unknown>) => {
             const catalogId = String(catalog.id ?? "");
             const catUrl = `${baseUrl}/catalog/${encodeURIComponent(String(catalog.type || "tv"))}/${encodeURIComponent(catalogId)}.json`;
