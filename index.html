@@ -187,13 +187,12 @@ body:not(.authenticated) .app{display:none!important}
 .sa-input-row input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #61e2c01c}
 .sa-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
 .sa-order-list{display:flex;flex-direction:column;gap:8px;max-height:380px;overflow-y:auto;padding:2px;margin:10px 0 12px}
-.sa-order-item{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:#0d1721;border:1px solid var(--line);cursor:grab}
+.sa-order-item{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 10px;padding:10px 12px;border-radius:12px;background:#0d1721;border:1px solid var(--line);cursor:grab}
 .sa-order-item.dragging{opacity:.5;border-color:var(--accent)}
-.sa-order-rank{min-width:30px;text-align:center;font:700 11px Manrope,sans-serif;color:var(--accent);background:#18352f;border-radius:8px;padding:4px 6px}
-.sa-order-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--text);direction:ltr;text-align:left}
-.sa-order-brand{font-size:10px;font-weight:700;padding:3px 9px;border-radius:999px;background:#18352f;color:var(--accent)}
-.sa-order-brand.alwan{background:#2d2546;color:#d6baff}
-.sa-order-btns{display:flex;gap:5px}
+.sa-order-rank{grid-column:1;grid-row:1;min-width:30px;text-align:center;font:700 11px Manrope,sans-serif;color:var(--accent);background:#18352f;border-radius:8px;padding:4px 6px}
+.sa-order-name{grid-column:2;grid-row:1;min-width:0;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;font-size:13px;line-height:1.55;color:var(--text);direction:ltr;text-align:left}
+.sa-order-brand{display:none}
+.sa-order-btns{grid-column:1/-1;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
 .sa-order-btns button{padding:5px 9px;border-radius:8px;background:#192635;color:#dbe7f4;border:1px solid #2a3a4d;font-size:11px;cursor:pointer}
 .sa-order-btns button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
 .sa-order-btns button:disabled{opacity:.35;cursor:not-allowed}
@@ -505,11 +504,9 @@ function renderSonixAddonOrder(){
     return;
   }
   listEl.innerHTML=saOrderItems.map((item,idx)=>{
-    const brandLabel=item.brand==="alwan"?"ALWAN":"beIN SPORTS";
     return '<div class="sa-order-item" draggable="true" data-sa-idx="'+idx+'">'+
       '<span class="sa-order-rank">#'+(idx+1)+'</span>'+
       '<span class="sa-order-name">'+esc(item.name)+'</span>'+
-      '<span class="sa-order-brand '+(item.brand==="alwan"?"alwan":"")+'">'+brandLabel+'</span>'+
       '<div class="sa-order-btns">'+
         '<button type="button" data-sa-act="top" data-sa-idx="'+idx+'" '+(idx===0?"disabled":"")+'>أعلى</button>'+
         '<button type="button" data-sa-act="up" data-sa-idx="'+idx+'" '+(idx===0?"disabled":"")+'>↑</button>'+
