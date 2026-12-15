@@ -577,6 +577,9 @@ if(saFetchChannelsBtn)saFetchChannelsBtn.onclick=async()=>{
     const urlInput=($("#sa-manifest-url")?.value||"").trim();
     const res=await api("sonix_addons.fetch_channels",urlInput?{manifest_url:urlInput}:{});
     const fetched=Array.isArray(res?.channels)?res.channels:[];
+    // Remove legacy brand-only placeholders; they are not real channel names.
+    const genericNameKeys=new Set(["bein","be in","bein sports","sports","sport","alwan","alwan sport"]);
+    saOrderItems=saOrderItems.filter(x=>!genericNameKeys.has(saNormalize(x.name)));
     const existingKeys=new Set(saOrderItems.map(x=>saNormalize(x.name)));
     for(const ch of fetched){
       const key=saNormalize(ch.name);
