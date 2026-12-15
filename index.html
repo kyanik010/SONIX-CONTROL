@@ -1,941 +1,618 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NOVA CONTROL — نظام إدارة الأجهزة</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1018">
+<title>SONIX CONTROL — مركز إدارة SONIX TV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
-
-:root{
-  --ink:#0A0E14;
-  --ink-2:#10161F;
-  --surface:#161E2A;
-  --surface-2:#1D2735;
-  --line:#2A3646;
-  --line-soft:#202A38;
-  --accent:#FFB020;
-  --accent-2:#FFD166;
-  --mint:#2EE6A8;
-  --coral:#FF5C7A;
-  --text:#EAF0F7;
-  --dim:#7A8AA0;
-  --r:14px;
-}
-
-*{margin:0;padding:0;box-sizing:border-box}
-
-body{
-  background:var(--ink);
-  color:var(--text);
-  font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;
-  min-height:100vh;
-  line-height:1.5;
-}
-
-/* ===== شريط علوي أفقي كامل ===== */
-.topnav{
-  background:linear-gradient(180deg,var(--ink-2),var(--ink));
-  border-bottom:1px solid var(--line-soft);
-  padding:0 32px;
-  position:sticky;
-  top:0;
-  z-index:100;
-  backdrop-filter:blur(10px);
-}
-
-.topnav-inner{
-  max-width:1400px;
-  margin:0 auto;
-  display:flex;
-  align-items:center;
-  gap:40px;
-  height:72px;
-}
-
-.brand{
-  font-family:'Space Grotesk',sans-serif;
-  font-size:20px;
-  font-weight:700;
-  color:var(--accent);
-  letter-spacing:-0.5px;
-  display:flex;
-  align-items:center;
-  gap:10px;
-  flex-shrink:0;
-}
-
-.brand-mark{
-  width:32px;height:32px;
-  border-radius:9px;
-  background:linear-gradient(135deg,var(--accent),#E09000);
-  display:grid;place-items:center;
-  font-size:16px;
-  color:var(--ink);
-  font-weight:800;
-  box-shadow:0 6px 16px -6px var(--accent);
-}
-
-.brand small{
-  display:block;
-  font-size:8.5px;
-  font-weight:500;
-  color:var(--dim);
-  letter-spacing:3px;
-  margin-top:1px;
-}
-
-.menu{
-  display:flex;
-  gap:6px;
-  flex:1;
-}
-
-.menu a{
-  padding:9px 16px;
-  border-radius:9px;
-  color:#9AA9BE;
-  text-decoration:none;
-  font-size:13.5px;
-  font-weight:500;
-  transition:.2s;
-  white-space:nowrap;
-}
-
-.menu a:hover{
-  color:var(--accent-2);
-  background:rgba(255,176,32,.07);
-}
-
-.menu a.on{
-  background:rgba(255,176,32,.13);
-  color:var(--accent);
-  font-weight:600;
-  box-shadow:inset 0 0 0 1px rgba(255,176,32,.25);
-}
-
-.user-chip{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  padding:6px 14px 6px 6px;
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:30px;
-  font-size:12.5px;
-  color:#C4D0E0;
-  flex-shrink:0;
-}
-
-.avatar{
-  width:30px;height:30px;
-  border-radius:50%;
-  background:linear-gradient(135deg,var(--mint),#16A87A);
-  display:grid;place-items:center;
-  font-size:13px;
-  font-weight:700;
-  color:var(--ink);
-}
-
-/* ===== حاوية المحتوى ===== */
-.shell{
-  max-width:1400px;
-  margin:0 auto;
-  padding:32px;
-}
-
-/* ===== ترويسة الصفحة ===== */
-.page-head{
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-end;
-  gap:20px;
-  margin-bottom:30px;
-  flex-wrap:wrap;
-}
-
-.page-head h1{
-  font-size:28px;
-  font-weight:700;
-  letter-spacing:-0.8px;
-  color:#fff;
-}
-
-.page-head h1 span{
-  color:var(--accent);
-}
-
-.page-head p{
-  color:var(--dim);
-  font-size:13px;
-  margin-top:5px;
-}
-
-.quick-actions{
-  display:flex;
-  gap:10px;
-}
-
-/* ===== الأزرار ===== */
-.btn{
-  border:none;
-  border-radius:11px;
-  padding:11px 20px;
-  font-family:inherit;
-  font-size:13px;
-  font-weight:600;
-  cursor:pointer;
-  transition:.2s;
-  display:inline-flex;
-  align-items:center;
-  gap:7px;
-}
-
-.btn-fill{
-  background:linear-gradient(135deg,var(--accent),#E09000);
-  color:var(--ink);
-  box-shadow:0 8px 22px -10px var(--accent);
-}
-
-.btn-fill:hover{
-  filter:brightness(1.1);
-  transform:translateY(-1px);
-}
-
-.btn-ghost{
-  background:transparent;
-  color:#B6C3D5;
-  border:1px solid var(--line);
-}
-
-.btn-ghost:hover{
-  border-color:var(--accent);
-  color:var(--accent-2);
-}
-
-/* ===== شبكة الإحصائيات ===== */
-.stats{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:16px;
-  margin-bottom:34px;
-}
-
-.stat{
-  background:var(--surface);
-  border:1px solid var(--line-soft);
-  border-radius:var(--r);
-  padding:20px 22px;
-  position:relative;
-  overflow:hidden;
-  transition:.25s;
-}
-
-.stat:hover{
-  border-color:var(--line);
-  transform:translateY(-2px);
-}
-
-.stat-top{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-bottom:16px;
-}
-
-.stat-label{
-  font-size:11px;
-  font-weight:600;
-  color:var(--dim);
-  letter-spacing:1px;
-  text-transform:uppercase;
-}
-
-.stat-ico{
-  width:34px;height:34px;
-  border-radius:10px;
-  display:grid;place-items:center;
-  font-size:15px;
-  background:rgba(255,176,32,.1);
-  color:var(--accent);
-}
-
-.stat-ico.g{background:rgba(46,230,168,.1);color:var(--mint)}
-.stat-ico.r{background:rgba(255,92,122,.1);color:var(--coral)}
-.stat-ico.b{background:rgba(100,160,255,.1);color:#64A0FF}
-
-.stat-value{
-  font-family:'Space Grotesk',sans-serif;
-  font-size:32px;
-  font-weight:700;
-  letter-spacing:-1px;
-  line-height:1;
-  margin-bottom:8px;
-}
-
-.stat-foot{
-  font-size:11px;
-  color:#5C6B80;
-}
-
-/* ألوان الأرقام */
-.v-gold{color:var(--accent)}
-.v-mint{color:var(--mint)}
-.v-coral{color:var(--coral)}
-
-/* ===== بطاقات الأقسام ===== */
-.block{
-  background:var(--surface);
-  border:1px solid var(--line-soft);
-  border-radius:var(--r);
-  margin-bottom:22px;
-  overflow:hidden;
-}
-
-.block-head{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:14px;
-  padding:18px 24px;
-  border-bottom:1px solid var(--line-soft);
-  background:linear-gradient(180deg,rgba(29,39,53,.4),transparent);
-  flex-wrap:wrap;
-}
-
-.block-title{
-  display:flex;
-  align-items:center;
-  gap:11px;
-  font-size:15px;
-  font-weight:700;
-}
-
-.block-title .dot{
-  width:8px;height:8px;
-  border-radius:50%;
-  background:var(--accent);
-  box-shadow:0 0 10px var(--accent);
-}
-
-.block-body{
-  padding:20px 24px 24px;
-}
-
-/* ===== أدوات البحث ===== */
-.toolbar{
-  display:flex;
-  gap:10px;
-  margin-bottom:18px;
-  flex-wrap:wrap;
-}
-
-.search-box{
-  position:relative;
-  flex:1;
-  min-width:220px;
-}
-
-.search-box svg{
-  position:absolute;
-  right:14px;
-  top:50%;
-  transform:translateY(-50%);
-  color:var(--dim);
-}
-
-.search-box input{
-  padding-right:42px;
-}
-
-input,select{
-  width:100%;
-  background:var(--ink-2);
-  border:1px solid var(--line);
-  border-radius:10px;
-  padding:11px 15px;
-  color:var(--text);
-  font-family:inherit;
-  font-size:13px;
-  outline:none;
-  transition:.2s;
-}
-
-input::placeholder{color:#4E5D72}
-
-input:focus,select:focus{
-  border-color:var(--accent);
-  box-shadow:0 0 0 3px rgba(255,176,32,.1);
-}
-
-select{
-  width:auto;
-  min-width:150px;
-  cursor:pointer;
-  appearance:none;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%237A8AA0' stroke-width='3'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-  background-repeat:no-repeat;
-  background-position:left 14px center;
-  padding-left:36px;
-}
-
-/* ===== جدول بتصميم جديد (بدون حدود ثقيلة) ===== */
-.data-table{
-  width:100%;
-  border-collapse:separate;
-  border-spacing:0;
-  white-space:nowrap;
-}
-
-.data-table thead th{
-  font-size:10.5px;
-  font-weight:700;
-  color:#6B7A90;
-  text-transform:uppercase;
-  letter-spacing:0.8px;
-  text-align:right;
-  padding:0 16px 12px;
-  border-bottom:1px solid var(--line-soft);
-}
-
-.data-table tbody td{
-  padding:15px 16px;
-  font-size:13px;
-  border-bottom:1px solid rgba(42,54,70,.4);
-  color:#D2DCEA;
-}
-
-.data-table tbody tr:last-child td{border-bottom:none}
-
-.data-table tbody tr{
-  transition:.2s;
-}
-
-.data-table tbody tr:hover td{
-  background:rgba(255,176,32,.03);
-}
-
-.data-table tbody tr:hover td:first-child{
-  box-shadow:inset 3px 0 0 var(--accent);
-}
-
-.mono{
-  font-family:'Space Grotesk',monospace;
-  font-size:12px;
-  font-weight:600;
-  color:var(--accent-2);
-  letter-spacing:.3px;
-}
-
-/* ===== شارات ===== */
-.pill{
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  padding:5px 11px;
-  border-radius:7px;
-  font-size:11px;
-  font-weight:700;
-}
-
-.pill::before{
-  content:'';
-  width:6px;height:6px;
-  border-radius:50%;
-  background:currentColor;
-}
-
-.pill-ok{background:rgba(46,230,168,.1);color:var(--mint)}
-.pill-warn{background:rgba(255,176,32,.1);color:var(--accent)}
-.pill-bad{background:rgba(255,92,122,.1);color:var(--coral)}
-
-.link-actions{
-  color:var(--accent-2);
-  font-weight:600;
-  font-size:12.5px;
-  cursor:pointer;
-  transition:.2s;
-}
-
-.link-actions:hover{
-  color:#fff;
-  text-shadow:0 0 14px var(--accent);
-}
-
-.table-scroll{overflow-x:auto;margin:0 -4px}
-
-/* ===== شبكة الهوستات بشكل مختلف ===== */
-.hosts{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:14px;
-}
-
-.host-card{
-  background:var(--ink-2);
-  border:1px solid var(--line-soft);
-  border-radius:12px;
-  padding:18px;
-  transition:.25s;
-  position:relative;
-}
-
-.host-card:hover{
-  border-color:var(--line);
-  background:var(--surface-2);
-}
-
-.host-head{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-bottom:12px;
-}
-
-.host-name{
-  font-size:14px;
-  font-weight:700;
-  color:#fff;
-}
-
-.host-url{
-  font-family:'Space Grotesk',monospace;
-  font-size:11px;
-  color:var(--dim);
-  direction:ltr;
-  text-align:right;
-  margin-bottom:14px;
-  padding:7px 10px;
-  background:rgba(0,0,0,.25);
-  border-radius:7px;
-  border:1px solid var(--line-soft);
-}
-
-.host-meta{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  font-size:11.5px;
-  color:var(--dim);
-}
-
-.host-devices{
-  margin-right:auto;
-  font-weight:600;
-  color:#A9B8CC;
-}
-
-/* ===== قسم النشاط ===== */
-.empty-note{
-  color:var(--dim);
-  font-size:13px;
-  padding:8px 0;
-  display:flex;
-  align-items:center;
-  gap:9px;
-}
-
-.empty-note::before{
-  content:'◉';
-  color:var(--accent);
-  font-size:14px;
-}
-
-/* ===== تذييل ===== */
-.page-foot{
-  text-align:center;
-  padding:32px 0 16px;
-  color:#4A5768;
-  font-size:11px;
-  letter-spacing:.5px;
-  border-top:1px solid var(--line-soft);
-  margin-top:20px;
-}
-
-/* ===== استجابة ===== */
-.release-form{background:var(--ink-2);border:1px solid var(--line-soft);border-radius:12px;padding:18px;margin:18px 0 24px}
-.release-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.release-grid label{display:flex;flex-direction:column;gap:7px;color:#AEBBD0;font-size:12px;font-weight:600}
-.release-grid input,.release-grid select,.release-grid textarea{width:100%;min-width:0}
-.release-grid select[multiple]{height:auto;min-height:94px;background-image:none;padding:8px}
-.release-grid textarea{background:var(--ink-2);border:1px solid var(--line);border-radius:10px;padding:11px 15px;color:var(--text);font:inherit;resize:vertical}
+:root{color-scheme:dark;--bg:#090e15;--panel:#101823;--panel2:#141f2c;--line:#243244;--muted:#8190a4;--text:#edf3fa;--accent:#61e2c0;--accent2:#a4f4dc;--blue:#75aaff;--red:#ff7188;--amber:#f6c66d;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -15%,#173c42 0,transparent 34%),var(--bg);color:var(--text);font-family:'IBM Plex Sans Arabic',sans-serif;min-height:100vh}button,input,select{font:inherit}button{cursor:pointer}
+body:not(.authenticated) .app{display:none!important}
+#login{min-height:100vh;display:grid;place-items:center;padding:24px}.login-card{width:min(430px,100%);padding:34px;background:linear-gradient(145deg,#152332,#0f1722);border:1px solid var(--line);border-radius:24px;box-shadow:0 28px 90px #0008}.logo{display:flex;align-items:center;gap:12px;font-family:Manrope,sans-serif;font-weight:800;letter-spacing:1px}.logo-mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,var(--accent),#2d9e91);color:#071511;font-size:20px;box-shadow:0 8px 30px #61e2c033}.logo small{display:block;color:var(--muted);font:600 10px Manrope;letter-spacing:3px}.login-card h1{font-size:23px;margin:28px 0 6px}.login-card p{color:var(--muted);font-size:13px;margin:0 0 24px}.field{display:grid;gap:8px;margin:14px 0}.field label{font-size:12px;color:#b8c6d6}.field input{width:100%;background:#0a111a;border:1px solid var(--line);border-radius:12px;padding:13px;color:var(--text);outline:none;direction:ltr;text-align:left}.field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #61e2c01c}.btn{border:1px solid transparent;border-radius:12px;padding:11px 16px;font-weight:700;font-size:13px;transition:.2s}.btn-primary{background:var(--accent);color:#071712}.btn-primary:hover{background:var(--accent2);transform:translateY(-1px)}.btn-soft{background:#192635;border-color:#2a3a4d;color:#dbe7f4}.btn-soft:hover{border-color:var(--accent);color:var(--accent)}.btn-danger{background:#351b27;border-color:#633044;color:#ff9bad}.login-card .btn{width:100%;margin-top:12px}.error{color:var(--red);font-size:12px;min-height:18px}
+.app{min-height:100vh}.sidebar{position:fixed;inset:0 0 0 auto;width:258px;padding:26px 18px;background:#0d151fdf;border-left:1px solid #243244;backdrop-filter:blur(18px);z-index:20;display:flex;flex-direction:column}.sidebar .logo{padding:0 10px 28px}.side-label{font-size:10px;color:#63748a;font-weight:700;letter-spacing:1.5px;padding:16px 12px 8px}.nav{display:grid;gap:5px}.nav button{width:100%;display:flex;align-items:center;gap:12px;text-align:right;border:1px solid transparent;background:transparent;color:#9eacbd;padding:12px;border-radius:12px;font-size:13px}.nav button .ico{width:28px;height:28px;display:grid;place-items:center;border-radius:9px;background:#1a2735;color:#9eb0c5;font-size:15px}.nav button:hover{background:#152331;color:#fff}.nav button.active{background:linear-gradient(90deg,#173b3a,#142a32);border-color:#28534f;color:var(--accent)}.nav button.active .ico{background:#24534c;color:var(--accent)}.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding:18px 8px 0}.admin{display:flex;align-items:center;gap:10px;color:#dbe5f0;font-size:12px}.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#25443f;color:var(--accent);font-weight:700}.admin small{display:block;color:var(--muted);font-size:10px}.main{margin-right:258px;padding:30px clamp(18px,3vw,42px) 50px;max-width:1700px}.topline{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:30px}.eyebrow{font:700 10px Manrope,sans-serif;color:var(--accent);letter-spacing:2px}.topline h1{font-size:25px;margin:5px 0 0}.top-actions{display:flex;gap:9px;align-items:center}.status-live{display:flex;align-items:center;gap:8px;color:#a7b7c8;font-size:11px;padding:9px 12px;border:1px solid var(--line);border-radius:30px;background:#111b27}.status-live i{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+.page{display:none}.page.active{display:block}.welcome{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:22px}.welcome h2{font-size:21px;margin:0 0 6px}.welcome p{color:var(--muted);font-size:12px;margin:0}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}.stat{background:linear-gradient(145deg,#152231,#101923);border:1px solid var(--line);border-radius:17px;padding:19px;position:relative;overflow:hidden}.stat:after{content:'';position:absolute;width:100px;height:100px;border-radius:50%;background:#61e2c00b;left:-35px;bottom:-50px}.stat-head{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}.stat-icon{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:#1e3436;color:var(--accent)}.stat strong{display:block;font:800 29px Manrope,sans-serif;margin:15px 0 4px}.stat small{color:#718197;font-size:10px}
+.grid-two{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}.panel{background:#101923eF;border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:16px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:17px 20px;border-bottom:1px solid #243244}.panel-head h3{font-size:14px;margin:0}.panel-head p{font-size:10px;color:var(--muted);margin:4px 0 0}.panel-body{padding:18px 20px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}.toolbar input,.toolbar select{background:#0a121c;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px 12px;min-width:160px;outline:none}.toolbar input{flex:1}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{text-align:right;color:#75869a;font-size:10px;font-weight:700;padding:12px;border-bottom:1px solid var(--line)}td{padding:13px 12px;border-bottom:1px solid #202c39;color:#d2dce8;font-size:12px}tbody tr:hover{background:#162431}.mono{font:600 11px Manrope;color:#a6c6d0}.pill{display:inline-flex;align-items:center;gap:6px;border-radius:30px;padding:5px 9px;font-size:10px;background:#18352f;color:var(--accent)}.pill:before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor}.pill.warn{background:#3b3020;color:var(--amber)}.pill.bad{background:#3c202b;color:var(--red)}.empty{padding:28px 12px;text-align:center;color:var(--muted);font-size:12px}.server-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.server-card{background:#0d1721;border:1px solid var(--line);border-radius:15px;padding:16px}.server-card h4{margin:0 0 10px;font-size:14px}.server-url{font:11px Manrope;color:#71859b;direction:ltr;text-align:left;overflow-wrap:anywhere;background:#09111a;border-radius:8px;padding:9px;margin-bottom:12px}.server-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:10px}.feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.feature-card{background:linear-gradient(145deg,#152332,#101923);border:1px solid var(--line);border-radius:18px;padding:22px}.feature-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#1d3938;color:var(--accent);font-size:20px}.feature-card h3{margin:16px 0 6px;font-size:15px}.feature-card p{margin:0;color:var(--muted);font-size:12px;line-height:1.8}.feature-state{margin-top:16px;color:var(--amber);font-size:10px}.activity{display:grid;gap:0}.activity-item{padding:13px 0;border-bottom:1px solid #202c39;display:flex;justify-content:space-between;gap:12px;font-size:12px}.activity-item small{color:var(--muted)}.notice{padding:13px 15px;border:1px solid #3b392c;background:#2b281d;border-radius:12px;color:#e8d59e;font-size:11px;line-height:1.8;margin-bottom:16px}
+@media(max-width:1100px){.sidebar{width:220px}.main{margin-right:220px}.stats{grid-template-columns:repeat(2,1fr)}.server-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.sidebar{position:static;width:auto;height:auto;padding:14px;border-left:0;border-bottom:1px solid var(--line)}.sidebar .logo{padding:0 8px 12px}.side-label,.side-bottom{display:none}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;width:auto;padding:8px 10px}.nav button .ico{width:24px;height:24px}.main{margin:0;padding:20px 14px 36px}.topline{margin-bottom:22px}.topline h1{font-size:20px}.welcome{align-items:start;flex-direction:column}.grid-two{grid-template-columns:1fr}.feature-grid{grid-template-columns:1fr}}
+@media(max-width:480px){.stats{gap:9px}.stat{padding:14px}.stat strong{font-size:23px}.stat-head{font-size:10px}.server-grid{grid-template-columns:1fr}.status-live{display:none}.top-actions .btn{padding:9px 11px}}
+.manage-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.preset-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.preset-card{position:relative;overflow:hidden;transition:border-color .18s,transform .18s}.preset-card.is-default{border-color:var(--accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 28%,transparent)}.preset-card:hover{transform:translateY(-2px)}.preset-swatches{display:flex;gap:5px;margin:16px 0 12px;height:42px}.preset-swatches i{flex:1;border-radius:8px;border:1px solid #ffffff22}.preset-card .theme-actions button{width:100%}.preset-card .preset-note{font-size:12px;color:var(--muted);margin:0}.manage-card{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}.manage-card h3{margin:0 0 8px}.manage-card p,.muted{color:var(--muted)}.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.form-grid .field{margin:0}.form-grid input,.form-grid select,.form-grid textarea{width:100%;box-sizing:border-box}.form-grid textarea{min-height:110px;resize:vertical}.color-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.color-chip{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.color-chip i{width:20px;height:20px;border-radius:7px;border:1px solid #ffffff30;display:inline-block}.theme-actions,.message-actions,.assignment-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.assignment-controls select{max-width:145px}.message-card{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px;background:var(--panel2)}.message-card p{white-space:pre-wrap;overflow-wrap:anywhere}.message-meta{display:flex;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px}.inline-assignment{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.inline-assignment .pill{max-width:150px;overflow:hidden;text-overflow:ellipsis}.inline-assignment button{padding:4px 7px}@media(max-width:680px){.color-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.assignment-controls select{max-width:120px}}\n 
+
+/* Premium theme gallery polish */
+.preset-grid{grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:16px}
+.preset-card{background:linear-gradient(145deg,#192838,#101923);border-color:#35475b;box-shadow:0 12px 28px #0002}
+.preset-card:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.75}
+.preset-card h3{font-size:16px;letter-spacing:.1px}
+.preset-swatches{height:48px;gap:6px;margin:18px 0 14px}
+.preset-swatches i{border-radius:9px;box-shadow:inset 0 1px 0 #ffffff24,0 3px 9px #0002}
+.preset-card .preset-note{min-height:38px;line-height:1.8}
+.preset-card .theme-actions{margin-top:12px}
+.preset-card .btn{min-height:42px}
+.preset-card.is-default{background:linear-gradient(145deg,#203447,#14212e);border-color:var(--accent);box-shadow:0 0 0 1px #d5a64b22,0 18px 38px #0003}
+@media(max-width:560px){.preset-grid{grid-template-columns:1fr}.preset-swatches{height:42px}}
+
+
+/* SONIX premium palette showcase: each card previews its own scene */
+.preset-grid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.preset-card{
+  color:var(--preset-text)!important;
+  background:
+    radial-gradient(ellipse at 88% 4%,color-mix(in srgb,var(--preset-glow) 34%,transparent),transparent 48%),
+    linear-gradient(145deg,var(--preset-bg1),var(--preset-bg2) 52%,var(--preset-bg3))!important;
+  border:1px solid color-mix(in srgb,var(--preset-border) 72%,transparent)!important;
+  box-shadow:0 16px 34px #0003,inset 0 1px 0 #ffffff20!important;
+  padding:19px;
+}
+.preset-card:before{height:3px!important;background:linear-gradient(90deg,transparent,var(--preset-accent),transparent)!important;opacity:1!important}
+.preset-card h3{color:var(--preset-text)!important;font-size:17px!important;letter-spacing:.1px}
+.preset-card .message-meta .pill{background:#0002;border-color:color-mix(in srgb,var(--preset-border) 55%,transparent);color:var(--preset-text)}
+.preset-card .preset-note{color:color-mix(in srgb,var(--preset-text) 82%,transparent)!important;min-height:34px;line-height:1.8}
+.preset-card.is-default{border:1px solid var(--preset-accent)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--preset-accent) 45%,transparent),0 18px 42px #0004!important}
+.preset-scene{height:76px;border-radius:13px;margin:14px 0 12px;position:relative;overflow:hidden;border:1px solid color-mix(in srgb,var(--preset-border) 58%,transparent);background:radial-gradient(ellipse at 82% 12%,color-mix(in srgb,var(--preset-accent) 58%,transparent),transparent 38%),radial-gradient(ellipse at 12% 100%,color-mix(in srgb,var(--preset-glow) 70%,transparent),transparent 52%),linear-gradient(125deg,var(--preset-bg1),var(--preset-bg2) 55%,var(--preset-bg3));box-shadow:inset 0 1px 0 #ffffff28}
+.preset-scene:before{content:"";position:absolute;inset:-35% 42% -45% -8%;border:1px solid color-mix(in srgb,var(--preset-accent) 48%,transparent);border-radius:50%;transform:rotate(-24deg);box-shadow:0 0 35px color-mix(in srgb,var(--preset-accent) 18%,transparent)}
+.preset-scene:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 15%,#ffffff12 48%,transparent 72%);mix-blend-mode:screen}
+.preset-scene span{position:absolute;width:92px;height:92px;border-radius:50%;right:18%;top:-42px;background:radial-gradient(circle,color-mix(in srgb,var(--preset-accent) 28%,transparent),transparent 68%);filter:blur(3px)}
+.preset-scene i{position:absolute;width:140px;height:1px;right:4%;bottom:21px;background:linear-gradient(90deg,transparent,var(--preset-accent),transparent);transform:rotate(-12deg)}
+.preset-scene b{position:absolute;width:46px;height:46px;border-radius:50%;left:15%;bottom:-25px;border:1px solid color-mix(in srgb,var(--preset-accent) 55%,transparent)}
+.preset-swatches{height:34px!important;margin:12px 0!important}
+.preset-swatches i{border:1px solid #ffffff35!important;border-radius:7px!important}
+.preset-card .theme-actions{margin-top:12px}
+@media(max-width:560px){.preset-grid{grid-template-columns:1fr}.preset-scene{height:68px}}
+
+/* Premium full-palette theme editor */
+.theme-editor-backdrop{position:fixed;inset:0;z-index:1000;display:none;place-items:center;padding:20px;background:rgba(3,7,12,.78);backdrop-filter:blur(12px)}
+.theme-editor-backdrop.open{display:grid}
+.theme-editor{width:min(760px,100%);max-height:min(88vh,900px);overflow:auto;border:1px solid #34465c;border-radius:24px;background:linear-gradient(150deg,#182535,#0c141f);box-shadow:0 30px 100px #000b;padding:24px}
+.theme-editor-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.theme-editor-head h2{margin:0;font-size:20px}.theme-editor-head p{margin:5px 0 0;color:var(--muted);font-size:12px}
+.theme-editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.theme-color-field{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border:1px solid var(--line);border-radius:13px;background:#ffffff06}
+.theme-color-field label{font-size:13px;font-weight:700}.theme-color-field input[type=color]{width:48px;height:36px;padding:3px;border:1px solid #ffffff22;border-radius:9px;background:#101923;cursor:pointer}
+.theme-editor-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.theme-editor input[type=text]{width:100%;margin:8px 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#0d151f;color:var(--text)}
+@media(max-width:560px){.theme-editor-grid{grid-template-columns:1fr}.theme-editor{padding:17px;border-radius:18px}}
+
+
+/* SONIX signature artwork: luminous ribbons, gradient metal and living light */
+.preset-card{
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 90% 0%,color-mix(in srgb,var(--preset-accent) 19%,transparent),transparent 43%),
+    linear-gradient(145deg,var(--preset-bg1),var(--preset-bg2) 54%,var(--preset-bg3))!important;
+}
+.preset-card:after{
+  content:"";position:absolute;z-index:-1;inset:34% -22% -30% 22%;
+  pointer-events:none;opacity:.24;
+  background:repeating-linear-gradient(128deg,transparent 0 17px,color-mix(in srgb,var(--preset-accent) 20%,transparent) 18px 19px,transparent 20px 37px);
+  mask-image:linear-gradient(110deg,transparent,#000 38%,transparent 88%);
+}
+.preset-scene{
+  height:94px!important;
+  background:
+    radial-gradient(ellipse at 82% 15%,color-mix(in srgb,var(--preset-accent) 48%,transparent),transparent 34%),
+    radial-gradient(ellipse at 10% 110%,color-mix(in srgb,var(--preset-glow) 62%,transparent),transparent 53%),
+    linear-gradient(118deg,var(--preset-bg1),var(--preset-bg2) 48%,var(--preset-bg3))!important;
+  background-size:150% 150%!important;
+  animation:sonixSceneDrift 13s ease-in-out infinite alternate;
+}
+.preset-scene:before{
+  inset:12% 23% -82% -18%!important;
+  width:125%;height:145%;
+  border:2px solid transparent!important;
+  border-bottom-color:color-mix(in srgb,var(--preset-accent) 88%,transparent)!important;
+  border-radius:50%!important;
+  transform:rotate(-17deg)!important;
+  box-shadow:0 8px 18px color-mix(in srgb,var(--preset-accent) 20%,transparent),0 0 26px color-mix(in srgb,var(--preset-accent) 34%,transparent)!important;
+  filter:drop-shadow(0 0 5px color-mix(in srgb,var(--preset-accent) 70%,transparent));
+  animation:sonixRibbonFloat 8s ease-in-out infinite alternate;
+}
+.preset-scene:after{
+  inset:0!important;
+  opacity:.8;
+  mix-blend-mode:screen;
+  background:
+    linear-gradient(112deg,transparent 5%,#ffffff08 27%,#ffffff38 31%,transparent 35% 100%),
+    repeating-linear-gradient(165deg,transparent 0 24px,color-mix(in srgb,var(--preset-accent) 13%,transparent) 25px 26px,transparent 27px 47px)!important;
+  animation:sonixSilkShimmer 9s linear infinite;
+}
+.preset-scene span{
+  width:160px!important;height:160px!important;
+  right:48%!important;top:-98px!important;
+  border:1px solid color-mix(in srgb,var(--preset-accent) 52%,transparent);
+  background:radial-gradient(circle,color-mix(in srgb,var(--preset-accent) 32%,transparent),transparent 68%)!important;
+  box-shadow:0 0 30px color-mix(in srgb,var(--preset-accent) 32%,transparent),inset 0 0 24px color-mix(in srgb,var(--preset-accent) 15%,transparent);
+  animation:sonixOrbPulse 6s ease-in-out infinite alternate;
+}
+.preset-scene i{
+  width:76%!important;height:34px!important;
+  right:8%!important;bottom:4px!important;
+  border:1px solid transparent!important;
+  border-bottom:2px solid var(--preset-accent)!important;
+  border-radius:50%!important;
+  background:transparent!important;
+  transform:rotate(-9deg)!important;
+  filter:drop-shadow(0 0 5px var(--preset-accent));
+  opacity:.9;
+}
+.preset-scene i:before,.preset-scene i:after{
+  content:"";position:absolute;inset:7px -8% -5px 8%;
+  border-bottom:1px solid color-mix(in srgb,var(--preset-accent) 66%,transparent);
+  border-radius:50%;transform:rotate(5deg);
+}
+.preset-scene i:after{inset:14px 4% -12px -6%;opacity:.55;transform:rotate(-4deg)}
+.preset-scene b{
+  width:56px!important;height:56px!important;left:12%!important;bottom:-34px!important;
+  border:1px solid color-mix(in srgb,var(--preset-accent) 85%,transparent)!important;
+  box-shadow:0 0 18px color-mix(in srgb,var(--preset-accent) 55%,transparent),inset 0 0 15px color-mix(in srgb,var(--preset-accent) 22%,transparent);
+  background:radial-gradient(circle at 35% 25%,#ffffff35,transparent 58%);
+}
+.preset-card[data-atmosphere="pearl-marble"] .preset-scene,
+.preset-card[data-atmosphere="carrara-marble"] .preset-scene{
+  background-image:repeating-linear-gradient(132deg,transparent 0 17px,#ffffff12 18px 19px,transparent 20px 39px),radial-gradient(ellipse at 82% 15%,color-mix(in srgb,var(--preset-accent) 38%,transparent),transparent 36%),linear-gradient(125deg,var(--preset-bg1),var(--preset-bg2),var(--preset-bg3))!important;
+}
+.preset-card[data-atmosphere="ruby-velvet"] .preset-scene:before,
+.preset-card[data-atmosphere="imperial-amethyst"] .preset-scene:before{border-bottom-width:3px!important;filter:blur(.2px) drop-shadow(0 0 8px var(--preset-accent))}
+.preset-card[data-atmosphere="black-onyx"] .preset-scene:after,
+.preset-card[data-atmosphere="midnight-sapphire"] .preset-scene:after{opacity:1;background:linear-gradient(110deg,transparent 30%,#ffffff48 48%,transparent 53%)!important}
+.preset-card[data-atmosphere="emerald-palace"] .preset-scene span,
+.preset-card[data-atmosphere="royal-navy"] .preset-scene span{box-shadow:0 0 42px color-mix(in srgb,var(--preset-accent) 48%,transparent),inset 0 0 26px color-mix(in srgb,var(--preset-accent) 24%,transparent)}
+.preset-card .preset-swatches i{position:relative;overflow:hidden}
+.preset-card .preset-swatches i:first-child:after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 25%,#ffffff48 50%,transparent 72%);opacity:.7}
+@keyframes sonixSceneDrift{0%{background-position:0% 40%}100%{background-position:100% 65%}}
+@keyframes sonixRibbonFloat{0%{transform:rotate(-21deg) translateY(0)}100%{transform:rotate(-12deg) translateY(-7px)}}
+@keyframes sonixSilkShimmer{0%{background-position:-140px 0,0 0}100%{background-position:260px 0,0 0}}
+@keyframes sonixOrbPulse{0%{transform:scale(.92);opacity:.55}100%{transform:scale(1.08);opacity:1}}
+@media(hover:hover){.preset-card:hover .preset-scene{filter:saturate(1.18) brightness(1.08);transform:translateY(-1px)}}
+@media(prefers-reduced-motion:reduce){.preset-scene,.preset-scene:before,.preset-scene:after,.preset-scene span{animation:none!important;transition:none!important}}
+
+
+.release-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
 .release-wide{grid-column:1/-1}
-.release-actions{display:flex;align-items:center;gap:14px;margin-top:16px;flex-wrap:wrap}
-.release-hint{font-size:11px;color:var(--dim)}
-.release-table{margin-top:18px}
-.release-table td button{margin-inline-start:5px}
-@media(max-width:600px){.release-grid{grid-template-columns:1fr}.release-wide{grid-column:auto}.release-form{padding:13px}}
+#release-form input,#release-form select,#release-form textarea{width:100%;min-width:0}
+#release-form select[multiple]{min-height:110px;background-image:none;padding:9px}
+#release-form textarea{background:#0a111a;border:1px solid var(--line);border-radius:12px;padding:13px;color:var(--text);resize:vertical}
+.release-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px}
+#releaseRows button{border:1px solid var(--line);background:#172331;color:var(--accent);border-radius:9px;padding:7px 10px;margin:2px}
+#releaseRows .release-stop{color:var(--red)}
+@media(max-width:700px){.release-grid{grid-template-columns:1fr}.release-wide{grid-column:auto}.table-wrap{overflow-x:auto}}
 
-@media(max-width:1100px){
-  .menu{gap:2px}
-  .menu a{padding:8px 11px;font-size:12.5px}
-  .stats{grid-template-columns:repeat(2,1fr)}
-  .hosts{grid-template-columns:repeat(2,1fr)}
-}
 
-@media(max-width:860px){
-  .topnav-inner{height:auto;flex-wrap:wrap;padding:14px 0;gap:16px}
-  .menu{order:3;width:100%;overflow-x:auto;padding-bottom:4px}
-  .menu a{white-space:nowrap}
-  .user-chip{margin-right:auto}
-}
-
-@media(max-width:600px){
-  .shell{padding:18px 14px}
-  .topnav{padding:0 16px}
-  .page-head h1{font-size:21px}
-  .stats{gap:10px}
-  .stat{padding:15px 16px}
-  .stat-value{font-size:25px}
-  .block-body{padding:16px}
-  .block-head{padding:14px 16px}
-  .hosts{grid-template-columns:1fr}
-  .toolbar{flex-direction:column}
-  select{width:100%}
-}
+.sa-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.sa-meta-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.sa-meta-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:#13202e;border:1px solid var(--line);font-size:11px;color:#b8c7d8}
+.sa-url-box{background:#09111a;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:600 12px Manrope,monospace;color:#cfe2f4;direction:ltr;text-align:left;word-break:break-all;margin-bottom:14px}
+.sa-input-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.sa-input-row input{flex:1;min-width:220px;background:#0a111a;border:1px solid var(--line);border-radius:12px;padding:12px 13px;color:var(--text);outline:none;direction:ltr;text-align:left}
+.sa-input-row input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #61e2c01c}
+.sa-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.sa-order-list{display:flex;flex-direction:column;gap:8px;max-height:380px;overflow-y:auto;padding:2px;margin:10px 0 12px}
+.sa-order-item{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:#0d1721;border:1px solid var(--line);cursor:grab}
+.sa-order-item.dragging{opacity:.5;border-color:var(--accent)}
+.sa-order-rank{min-width:30px;text-align:center;font:700 11px Manrope,sans-serif;color:var(--accent);background:#18352f;border-radius:8px;padding:4px 6px}
+.sa-order-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--text);direction:ltr;text-align:left}
+.sa-order-brand{font-size:10px;font-weight:700;padding:3px 9px;border-radius:999px;background:#18352f;color:var(--accent)}
+.sa-order-brand.alwan{background:#2d2546;color:#d6baff}
+.sa-order-btns{display:flex;gap:5px}
+.sa-order-btns button{padding:5px 9px;border-radius:8px;background:#192635;color:#dbe7f4;border:1px solid #2a3a4d;font-size:11px;cursor:pointer}
+.sa-order-btns button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.sa-order-btns button:disabled{opacity:.35;cursor:not-allowed}
+.sa-feedback{margin-top:10px;font-size:12px;color:var(--muted);min-height:18px}
+.sa-feedback.ok{color:var(--accent)}
+.sa-feedback.err{color:var(--red)}
+@media(max-width:1024px){.sa-grid{grid-template-columns:1fr}}
 </style>
 </head>
-<body><style>
-body:not(.authenticated) .topnav,body:not(.authenticated) .shell{display:none!important}
-#nova-login{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 0%,rgba(255,176,32,.12),transparent 42%),var(--ink)}
-#nova-login .login-card{width:min(440px,100%);background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:30px;box-shadow:0 24px 70px rgba(0,0,0,.35)}
-#nova-login h1{color:var(--accent);font-size:24px;margin-bottom:8px}
-#nova-login p{color:var(--dim);font-size:13px;margin-bottom:22px}
-#nova-login label{display:block;color:#B6C3D5;font-size:12px;margin:12px 0 7px}
-#nova-login input{direction:ltr;text-align:left}
-#nova-login button{width:100%;justify-content:center;margin-top:18px}
-#login-error{color:var(--coral);font-size:12px;min-height:18px;margin-top:10px}
-.data-table button{border:1px solid var(--line);background:transparent;color:var(--accent);border-radius:7px;padding:5px 8px;font:inherit;cursor:pointer}
-</style>
-<section id="nova-login"><div class="login-card"><h1>NOVA CONTROL</h1><p>تسجيل دخول المشرف — إدارة الأجهزة والاشتراكات</p>
-<form id="login-form"><label>البريد الإلكتروني</label><input id="login-email" type="email" autocomplete="username" value="kyaniky01@gmail.com" required>
-<label>كلمة المرور</label><input id="login-password" type="password" autocomplete="current-password" required>
-<button class="btn btn-fill" type="submit">تسجيل الدخول</button><div id="login-error"></div></form></div></section>
-
-<!-- شريط علوي أفقي -->
-<header class="topnav">
-  <div class="topnav-inner">
-    <div class="brand">
-      <div class="brand-mark">N</div>
-      <div>
-        NOVA
-        <small>CONTROL</small>
-      </div>
-    </div>
-
-    <nav class="menu">
-      <a href="#" class="on">الرئيسية</a>
-      <a href="#devices">الأجهزة</a>
-      <a href="#subscriptions">الاشتراكات</a>
-      <a href="#hosts">الهوستات</a>
-      <a href="#app-updates">تحديثات التطبيق</a>
-      <a href="#activity">سجل النشاط</a>
-      <a href="#settings">الإعدادات</a>
-    </nav>
-
-    <div class="user-chip">
-      <span class="avatar">م</span>
-      مدير النظام
-    </div>
-  </div>
-</header>
-
-<!-- المحتوى -->
-<main class="shell">
-
-  <div class="page-head">
-    <div>
-      <h1>لوحة <span>التحكم</span></h1>
-      <p>مرحباً بك في نظام إدارة الأجهزة والاشتراكات</p>
-    </div>
-    <div class="quick-actions">
-      <button class="btn btn-ghost">تصدير التقرير</button>
-      <button class="btn btn-fill">+ إضافة جهاز</button>
-    </div>
-  </div>
-
-  <!-- الإحصائيات -->
-  <section class="stats">
-    <div class="stat">
-      <div class="stat-top">
-        <div class="stat-label">إجمالي الأجهزة</div>
-        <div class="stat-ico">▦</div>
-      </div>
-      <div class="stat-value">1,250</div>
-      <div class="stat-foot">جميع الأجهزة المسجلة</div>
-    </div>
-    <div class="stat">
-      <div class="stat-top">
-        <div class="stat-label">الأجهزة النشطة</div>
-        <div class="stat-ico g">✓</div>
-      </div>
-      <div class="stat-value v-mint">980</div>
-      <div class="stat-foot">اشتراكات فعالة</div>
-    </div>
-    <div class="stat">
-      <div class="stat-top">
-        <div class="stat-label">اشتراكات منتهية</div>
-        <div class="stat-ico r">!</div>
-      </div>
-      <div class="stat-value v-coral">145</div>
-      <div class="stat-foot">تحتاج إلى تجديد</div>
-    </div>
-    <div class="stat">
-      <div class="stat-top">
-        <div class="stat-label">الهوستات</div>
-        <div class="stat-ico b">▤</div>
-      </div>
-      <div class="stat-value v-gold">12</div>
-      <div class="stat-foot">مصادر الخدمة المسجلة</div>
-    </div>
-  </section>
-
-  <!-- الأجهزة -->
-  <section class="block" id="devices">
-    <div class="block-head">
-      <div class="block-title"><span class="dot"></span> إدارة الأجهزة</div>
-      <button class="btn btn-fill" onclick="alert('نموذج الإضافة التجريبي')">+ إضافة جهاز</button>
-    </div>
-    <div class="block-body">
-
-      <div class="toolbar">
-        <div class="search-box">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-          <input id="search" placeholder="ابحث بالـ Device ID...">
-        </div>
-        <select>
-          <option>كل الحالات</option>
-          <option>نشط</option>
-          <option>منتهي</option>
-          <option>محظور</option>
-        </select>
-      </div>
-
-      <div class="table-scroll">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Device ID</th>
-              <th>اسم الجهاز</th>
-              <th>الهوست</th>
-              <th>الحالة</th>
-              <th>انتهاء الاشتراك</th>
-              <th>الإجراءات</th>
-            </tr>
-          </thead>
-          <tbody id="deviceRows">
-            <tr>
-              <td class="mono">YN:1A:19:38:DF:A9</td>
-              <td>Android TV</td>
-              <td>Host 01</td>
-              <td><span class="pill pill-ok">نشط</span></td>
-              <td>2027/01/15</td>
-              <td class="link-actions">عرض | تعديل</td>
-            </tr>
-            <tr>
-              <td class="mono">YN:2B:34:19:AB:10</td>
-              <td>Smart TV</td>
-              <td>Host 02</td>
-              <td><span class="pill pill-warn">قريب الانتهاء</span></td>
-              <td>2026/11/15</td>
-              <td class="link-actions">عرض | تعديل</td>
-            </tr>
-            <tr>
-              <td class="mono">YN:3C:55:21:CD:20</td>
-              <td>Android Box</td>
-              <td>Host 03</td>
-              <td><span class="pill pill-bad">محظور</span></td>
-              <td>2026/10/01</td>
-              <td class="link-actions">عرض | تعديل</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- الاشتراكات -->
-  <section class="block" id="subscriptions">
-    <div class="block-head">
-      <div class="block-title"><span class="dot"></span> إدارة الاشتراكات</div>
-      <button class="btn btn-ghost">+ إضافة اشتراك</button>
-    </div>
-    <div class="block-body">
-      <div class="table-scroll">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>الجهاز</th>
-              <th>نوع الاشتراك</th>
-              <th>تاريخ البداية</th>
-              <th>تاريخ الانتهاء</th>
-              <th>الحالة</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="mono">YN:1A:19:38:DF:A9</td>
-              <td>سنة واحدة</td>
-              <td>2026/01/15</td>
-              <td>2027/01/15</td>
-              <td><span class="pill pill-ok">فعال</span></td>
-            </tr>
-            <tr>
-              <td class="mono">YN:2B:34:19:AB:10</td>
-              <td>3 أشهر</td>
-              <td>2026/08/15</td>
-              <td>2026/11/15</td>
-              <td><span class="pill pill-warn">قريب الانتهاء</span></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- الهوستات -->
-  <section class="block" id="hosts">
-    <div class="block-head">
-      <div class="block-title"><span class="dot"></span> إدارة الهوستات</div>
-      <button class="btn btn-fill">+ إضافة هوست</button>
-    </div>
-    <div class="block-body">
-      <div class="hosts">
-
-        <div class="host-card">
-          <div class="host-head">
-            <div class="host-name">Host 01</div>
-            <span class="pill pill-ok">نشط</span>
-          </div>
-          <div class="host-url">server1.example.com</div>
-          <div class="host-meta">
-            <span>الأجهزة</span>
-            <span class="host-devices">350</span>
-          </div>
-        </div>
-
-        <div class="host-card">
-          <div class="host-head">
-            <div class="host-name">Host 02</div>
-            <span class="pill pill-ok">نشط</span>
-          </div>
-          <div class="host-url">server2.example.com</div>
-          <div class="host-meta">
-            <span>الأجهزة</span>
-            <span class="host-devices">280</span>
-          </div>
-        </div>
-
-        <div class="host-card">
-          <div class="host-head">
-            <div class="host-name">Host 03</div>
-            <span class="pill pill-warn">متوقف</span>
-          </div>
-          <div class="host-url">server3.example.com</div>
-          <div class="host-meta">
-            <span>الأجهزة</span>
-            <span class="host-devices">120</span>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- تحديثات التطبيق -->
-  <section class="block" id="app-updates">
-    <div class="block-head">
-      <div class="block-title"><span class="dot"></span> إدارة تحديثات SONIX</div>
-      <span class="pill pill-warn">النشر بموافقة المسؤول</span>
-    </div>
-    <div class="block-body">
-      <p class="empty-note">أنشئ إصداراً كمسودة، راجعه، ثم انشره للأجهزة المتوافقة. لن يصل أي إصدار إلى الأجهزة قبل النشر.</p>
-      <form id="release-form" class="release-form">
+<body>
+<section id="login"><div class="login-card"><div class="logo"><div class="logo-mark">S</div><div>SONIX CONTROL<small>DEVICE MANAGEMENT PLATFORM</small></div></div><h1>مرحباً بعودتك</h1><p>سجّل الدخول إلى مركز إدارة SONIX TV</p><form id="login-form"><div class="field"><label for="login-email">البريد الإلكتروني</label><input id="login-email" type="email" autocomplete="username" value="kyaniky01@gmail.com" required></div><div class="field"><label for="login-password">كلمة المرور</label><input id="login-password" type="password" autocomplete="current-password" required></div><button class="btn btn-primary" type="submit">تسجيل الدخول إلى اللوحة</button><div class="error" id="login-error"></div></form></div></section>
+<div class="app">
+<aside class="sidebar"><div class="logo"><div class="logo-mark">S</div><div>SONIX CONTROL<small>CONTROL CENTER</small></div></div><div class="side-label">WORKSPACE</div><nav class="nav">
+<button class="active" data-page="overview"><span class="ico">⌂</span>نظرة عامة</button>
+<button data-page="devices"><span class="ico">▣</span>الأجهزة</button>
+<button data-page="subscriptions"><span class="ico">◷</span>الاشتراكات</button>
+<button data-page="servers"><span class="ico">⌘</span>السيرفرات</button>
+ <button data-page="updates"><span class="ico">↻</span>تحديثات التطبيق</button>
+<div class="side-label">APP EXPERIENCE</div>
+<button data-page="themes"><span class="ico">◐</span>الثيمات</button>
+<button data-page="messages"><span class="ico">✉</span>الرسائل المركزية</button><button data-page="sonix-addons"><span class="ico">◈</span>Sonix addons</button>
+<button data-page="activity"><span class="ico">↗</span>سجل النشاط</button>
+</nav><div class="side-bottom"><div class="admin"><span class="avatar">S</span><div><span id="admin-email">مشرف النظام</span><small>صلاحيات الإدارة</small></div></div></div></aside>
+<main class="main"><header class="topline"><div><div class="eyebrow">SONIX / CONTROL CENTER</div><h1 id="page-title">نظرة عامة</h1></div><div class="top-actions"><div class="status-live"><i></i>الاتصال بالمركز نشط</div><button class="btn btn-soft" id="logout">تسجيل الخروج</button></div></header>
+<section class="page active" id="page-overview"><div class="welcome"><div><h2>مركز قيادة SONIX TV</h2><p>إدارة الأجهزة والخدمات وتجربة التطبيق من مكان واحد.</p></div><button class="btn btn-primary" data-go="devices">عرض الأجهزة ←</button></div><div class="stats">
+<div class="stat"><div class="stat-head">إجمالي الأجهزة <span class="stat-icon">▣</span></div><strong id="stat-devices">—</strong><small>كل الأجهزة المسجلة</small></div>
+<div class="stat"><div class="stat-head">الأجهزة النشطة <span class="stat-icon">✓</span></div><strong id="stat-active">—</strong><small>أجهزة بحالة نشطة</small></div>
+<div class="stat"><div class="stat-head">اشتراكات منتهية <span class="stat-icon">◷</span></div><strong id="stat-expired">—</strong><small>تحتاج إلى متابعة</small></div>
+<div class="stat"><div class="stat-head">السيرفرات النشطة <span class="stat-icon">⌘</span></div><strong id="stat-servers">—</strong><small>مصادر الخدمة المتاحة</small></div></div>
+<div class="grid-two"><section class="panel"><div class="panel-head"><div><h3>الأجهزة المسجلة</h3><p>آخر الأجهزة المسجلة في النظام</p></div><button class="btn btn-soft" data-go="devices">كل الأجهزة</button></div><div class="panel-body"><div class="table-wrap"><table><thead><tr><th>معرّف الجهاز</th><th>الاسم</th><th>الحالة</th></tr></thead><tbody id="overview-devices"><tr><td colspan="3" class="empty">جارٍ التحميل…</td></tr></tbody></table></div></div></section>
+<section class="panel"><div class="panel-head"><div><h3>آخر النشاطات</h3><p>ملخص العمليات الإدارية</p></div></div><div class="panel-body activity" id="overview-activity"><div class="empty">جارٍ التحميل…</div></div></section></div></section>
+<section class="page" id="page-devices"><div class="welcome"><div><h2>إدارة الأجهزة</h2><p>متابعة الأجهزة المسجلة وحالاتها والتحكم في الوصول.</p></div><button class="btn btn-primary" id="add-device">＋ إضافة جهاز</button></div><section class="panel"><div class="panel-body"><div class="toolbar"><input id="device-search" placeholder="ابحث بمعرّف الجهاز أو الاسم…"><select id="device-filter"><option value="all">كل الحالات</option><option value="active">نشط</option><option value="blocked">محظور</option><option value="revoked">ملغي</option></select><select id="device-presence-filter" aria-label="فلترة حسب آخر اتصال"><option value="7d" selected>تواصل خلال 7 أيام</option><option value="24h">تواصل خلال 24 ساعة</option><option value="30d">تواصل خلال 30 يوماً</option><option value="all">كل الأجهزة</option></select></div><p class="muted" style="font-size:11px;margin:-4px 0 14px">يعتمد هذا الفلتر على آخر اتصال مسجل من التطبيق؛ لا يمكن للخادم اكتشاف حذف التطبيق فوراً.</p><div class="table-wrap"><table><thead><tr><th>معرّف الجهاز</th><th>الصوتيات</th><th>اسم الجهاز</th><th>المنصة</th><th>آخر اتصال</th><th>السيرفر المخصص</th><th>الحالة</th><th>انتهاء الاشتراك</th><th>الإجراء</th></tr></thead><tbody id="device-rows"><tr><td colspan="7" class="empty">جارٍ التحميل…</td></tr></tbody></table></div></div></section></section>
+<section class="page" id="page-subscriptions"><div class="welcome"><div><h2>الاشتراكات</h2><p>عرض اشتراكات الأجهزة وتواريخ الصلاحية.</p></div><button class="btn btn-primary" id="add-subscription">＋ إضافة اشتراك</button></div><section class="panel"><div class="panel-body table-wrap"><table><thead><tr><th>الجهاز</th><th>الخطة</th><th>البداية</th><th>الانتهاء</th><th>الحالة</th></tr></thead><tbody id="subscription-rows"><tr><td colspan="5" class="empty">جارٍ التحميل…</td></tr></tbody></table></div></section></section>
+<section class="page" id="page-servers"><div class="welcome"><div><h2>إدارة السيرفرات</h2><p>أضف مصادر الخدمة وحدد أسماء واضحة لعملاء التطبيق.</p></div><button class="btn btn-primary" id="add-server">＋ إضافة سيرفر</button></div><div class="notice">عناوين الاتصال تظهر للمشرف داخل هذه اللوحة فقط. سنفصل واجهة العميل بحيث تعرض اسم السيرفر دون عنوانه.</div><section class="panel"><div class="panel-head"><div><h3>السيرفرات المسجلة</h3><p>بيانات الإدارة والربط بالأجهزة</p></div></div><div class="panel-body"><div class="server-grid" id="server-grid"><div class="empty">جارٍ التحميل…</div></div></div></section></section>
+<section class="page" id="page-themes"><div class="welcome"><div><h2>ثيمات التطبيق</h2><p>أنشئ الثيمات وعدّل ألوانها وحدد الثيم الافتراضي الذي يصل للأجهزة.</p></div><button class="btn btn-primary" id="add-theme">＋ إنشاء ثيم</button></div><div class="notice">اختر أحد الثيمات الجاهزة بضغطة واحدة لحفظه كثيم افتراضي للتطبيق. سيظهر على الأجهزة عند المزامنة التالية (عند فتح التطبيق أو العودة إليه).</div><section class="panel" style="margin-bottom:16px"><div class="panel-head"><div><h3>10 ثيمات سينمائية ملكية</h3><p>لوحات ألوان متناسقة مصممة خصيصاً لـ SONIX TV</p></div><span class="pill">10 ثيمات مختارة</span></div><div class="panel-body"><div class="preset-grid" id="preset-theme-grid"><div class="empty">جارٍ تحميل الثيمات الجاهزة…</div></div></div></section><section class="panel"><div class="panel-head"><div><h3>الثيم المخصص ومكتبة الثيمات</h3><p>إدارة ألوان SONIX TV</p></div></div><div class="panel-body"><div class="manage-grid" id="theme-grid"><div class="empty">جارٍ التحميل…</div></div></div></section></section>
+<section class="page" id="page-messages"><div class="welcome"><div><h2>الرسائل المركزية</h2><p>أرسل رسالة لكل الأجهزة أو لجهاز محدد. يستلمها الجهاز عند تشغيل التطبيق أو عودته للعمل.</p></div></div><div class="manage-grid"><section class="panel"><div class="panel-head"><div><h3>إنشاء رسالة</h3><p>تُرسل فور النشر أو في موعد الإرسال المحدد.</p></div></div><div class="panel-body"><form id="message-form" class="form-grid"><div class="field"><label for="message-title">عنوان الرسالة</label><input id="message-title" maxlength="160" required></div><div class="field"><label for="message-type">نوع الرسالة</label><select id="message-type"><option value="info">معلومة</option><option value="update">تحديث</option><option value="warning">تنبيه</option><option value="success">نجاح</option></select></div><div class="field"><label for="message-target">إرسال إلى</label><select id="message-target"><option value="all">جميع الأجهزة</option><option value="device">جهاز محدد</option></select></div><div class="field" id="message-device-wrap" hidden><label for="message-device">الجهاز المستهدف</label><select id="message-device"></select></div><div class="field" style="grid-column:1/-1"><label for="message-body">نص الرسالة</label><textarea id="message-body" maxlength="5000" required></textarea></div><div class="field"><label for="message-publish-at">موعد الإرسال (اختياري)</label><input id="message-publish-at" type="datetime-local"></div><div class="field"><label><input id="message-published" type="checkbox" checked> نشر الرسالة</label></div><div style="grid-column:1/-1"><button class="btn btn-primary" id="send-message" type="submit">إرسال الرسالة</button></div></form></div></section><section class="panel"><div class="panel-head"><div><h3>آلية الاستلام</h3><p>تصل الرسالة عند تشغيل التطبيق أو العودة إليه.</p></div></div><div class="panel-body"><p class="muted">بعد عرض الرسالة يرسل التطبيق تأكيد الاستلام. الرسائل المؤكدة لا تُرسل مرة أخرى إلى الجهاز نفسه.</p></div></section></div><section class="panel" style="margin-top:16px"><div class="panel-head"><div><h3>الرسائل المرسلة والمجدولة</h3><p>إدارة النشر وحذف الرسائل</p></div></div><div class="panel-body" id="message-list"><div class="empty">جارٍ التحميل…</div></div></section></section>
+<section class="page" id="page-updates">
+  <div class="welcome"><div><h2>إدارة تحديثات SONIX</h2><p>إنشاء الإصدارات ومراجعتها ونشرها للأجهزة المتوافقة.</p></div><span class="pill warn">النشر بموافقة المسؤول</span></div>
+  <section class="panel">
+    <div class="panel-head"><div><h3>إضافة إصدار جديد</h3><p>يُحفظ الإصدار كمسودة ولا يصل للأجهزة قبل النشر.</p></div></div>
+    <div class="panel-body">
+      <form id="release-form">
         <div class="release-grid">
-          <label>اسم الإصدار<input id="release-version-name" maxlength="40" placeholder="مثال: 2.0.1" required></label>
-          <label>رقم الإصدار الداخلي<input id="release-version-code" type="number" min="1" step="1" placeholder="مثال: 201" required></label>
-          <label>قناة الإصدار<select id="release-channel"><option value="stable">مستقر Stable</option><option value="beta">تجريبي Beta</option></select></label>
-          <label>سياسة التحديث<select id="release-policy"><option value="optional">اختياري</option><option value="mandatory">إجباري</option></select></label>
-          <label>نوع الجهاز المستهدف<select id="release-platform"><option value="all">كل الأجهزة</option><option value="android_tv">Android TV</option><option value="android">Android</option></select></label>
-          <label>المعمارية<select id="release-abi"><option value="all">كل المعماريات</option><option value="armeabi-v7a">ARMv7</option><option value="arm64-v8a">ARM64</option><option value="x86">x86</option><option value="x86_64">x86_64</option></select></label>
-          <label class="release-wide">رابط APK في GitHub Releases<input id="release-apk-url" type="url" placeholder="https://github.com/.../releases/download/..." required></label>
-          <label class="release-wide">رابط صفحة الإصدار<input id="release-page-url" type="url" placeholder="https://github.com/.../releases/tag/..." required></label>
-          <label class="release-wide">SHA-256<input id="release-sha256" dir="ltr" maxlength="64" placeholder="64 hexadecimal characters" required></label>
-          <label>أقل Version Code مسموح<input id="release-min-code" type="number" min="0" step="1" value="0"></label>
-          <label>حجم APK بالبايت (اختياري)<input id="release-size" type="number" min="1" step="1"></label>
-          <label class="release-wide">الأجهزة المحددة (اتركه فارغاً لاستهداف كل الأجهزة)
-            <select id="release-target-devices" multiple size="4"></select>
-          </label>
-          <label class="release-wide">ملاحظات الإصدار<textarea id="release-notes" rows="3" maxlength="12000" placeholder="اكتب التحسينات والإصلاحات..."></textarea></label>
+          <div class="field"><label for="release-version-name">اسم الإصدار</label><input id="release-version-name" maxlength="40" placeholder="مثال: 2.0.1" required></div>
+          <div class="field"><label for="release-version-code">رقم الإصدار الداخلي</label><input id="release-version-code" type="number" min="1" step="1" placeholder="مثال: 201" required></div>
+          <div class="field"><label for="release-channel">قناة الإصدار</label><select id="release-channel"><option value="stable">مستقر Stable</option><option value="beta">تجريبي Beta</option></select></div>
+          <div class="field"><label for="release-policy">سياسة التحديث</label><select id="release-policy"><option value="optional">اختياري</option><option value="mandatory">إجباري</option></select></div>
+          <div class="field"><label for="release-platform">نوع الجهاز</label><select id="release-platform"><option value="all">كل الأجهزة</option><option value="android_tv">Android TV</option><option value="android">Android</option></select></div>
+          <div class="field"><label for="release-abi">المعمارية</label><select id="release-abi"><option value="all">كل المعماريات</option><option value="armeabi-v7a">ARMv7</option><option value="arm64-v8a">ARM64</option><option value="x86">x86</option><option value="x86_64">x86_64</option></select></div>
+          <div class="field release-wide"><label for="release-apk-url">رابط ملف APK</label><input id="release-apk-url" type="url" placeholder="https://github.com/.../releases/download/..." required></div>
+          <div class="field release-wide"><label for="release-page-url">رابط صفحة الإصدار</label><input id="release-page-url" type="url" placeholder="https://github.com/.../releases/tag/..." required></div>
+          <div class="field release-wide"><label for="release-sha256">SHA-256</label><input id="release-sha256" dir="ltr" maxlength="64" placeholder="64 hexadecimal characters" required></div>
+          <div class="field"><label for="release-min-code">أقل Version Code مسموح</label><input id="release-min-code" type="number" min="0" step="1" value="0"></div>
+          <div class="field"><label for="release-size">حجم APK بالبايت (اختياري)</label><input id="release-size" type="number" min="1" step="1"></div>
+          <div class="field release-wide"><label for="release-target-devices">أجهزة محددة (اتركه فارغاً لاستهداف الجميع)</label><select id="release-target-devices" multiple size="4"></select></div>
+          <div class="field release-wide"><label for="release-notes">ملاحظات الإصدار</label><textarea id="release-notes" rows="4" maxlength="12000" placeholder="اكتب التحسينات والإصلاحات..."></textarea></div>
         </div>
-        <div class="release-actions"><button class="btn btn-fill" id="release-create" type="submit">حفظ كمسودة</button><span id="release-form-status" class="release-hint">لا يتم النشر تلقائياً.</span></div>
+        <div class="release-actions"><button class="btn btn-primary" id="release-create" type="submit">حفظ كمسودة</button><span id="release-form-status" class="muted">لا يتم النشر تلقائياً.</span></div>
       </form>
-      <div class="table-scroll release-table">
-        <table class="data-table">
-          <thead><tr><th>الإصدار</th><th>القناة</th><th>الاستهداف</th><th>السياسة</th><th>الحالة</th><th>تاريخ النشر</th><th>الإجراءات</th></tr></thead>
-          <tbody id="releaseRows"><tr><td colspan="7">جارٍ تحميل الإصدارات...</td></tr></tbody>
-        </table>
+    </div>
+  </section>
+  <section class="panel" style="margin-top:16px">
+    <div class="panel-head"><div><h3>الإصدارات المسجلة</h3><p>راجع الحالة ثم انشر أو أوقف الإصدار.</p></div></div>
+    <div class="panel-body"><div class="table-wrap"><table class="data-table"><thead><tr><th>الإصدار</th><th>القناة</th><th>الاستهداف</th><th>السياسة</th><th>الحالة</th><th>تاريخ النشر</th><th>الإجراءات</th></tr></thead><tbody id="releaseRows"><tr><td colspan="7">جارٍ تحميل الإصدارات...</td></tr></tbody></table></div></div>
+  </section>
+</section>
+<section class="page" id="page-sonix-addons">
+  <div class="welcome">
+    <div>
+      <h2>Sonix addons</h2>
+      <p>المرجع المركزي الوحيد لإدارة إضافة SONIX ADDONS (v5.1.0) وترتيب قنواتها الصوتية عبر جميع الأجهزة عند المزامنة.</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span class="sa-meta-chip" id="sa-revision-badge">المراجعة: #—</span>
+      <span class="pill warn" id="sa-status-pill">جارٍ التحميل...</span>
+    </div>
+  </div>
+  <div class="sa-grid">
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>إدارة رابط Manifest والتحكم بالتفعيل</h3>
+          <p>تحديث الرابط أو تفعيل/تعطيل الإضافة أو إفراغها وتعطيلها نهائياً دون العودة للرابط الافتراضي.</p>
+        </div>
       </div>
-    </div>
+      <div class="panel-body">
+        <div class="sa-meta-row">
+          <span class="sa-meta-chip" id="sa-updated-at">آخر تحديث: —</span>
+          <span class="sa-meta-chip" id="sa-cleared-chip">الحالة: —</span>
+        </div>
+        <div style="font-size:12px;color:#b8c6d6;margin-bottom:6px">رابط Manifest الحالي</div>
+        <div class="sa-url-box" id="sa-current-url">—</div>
+        <label for="sa-manifest-url" style="display:block;font-size:12px;color:#b8c6d6;margin-bottom:6px">إدخال رابط Manifest جديد</label>
+        <div class="sa-input-row">
+          <input id="sa-manifest-url" type="url" placeholder="https://example.com/manifest.json">
+          <button class="btn btn-primary" id="sa-save-url-btn" type="button">حفظ الرابط</button>
+        </div>
+        <div class="sa-actions">
+          <button class="btn btn-primary" id="sa-enable-btn" type="button">تفعيل الإضافة</button>
+          <button class="btn btn-soft" id="sa-disable-btn" type="button">تعطيل الإضافة</button>
+          <button class="btn btn-danger" id="sa-clear-btn" type="button">إفراغ الإضافة وتعطيلها</button>
+        </div>
+        <div class="sa-feedback" id="sa-url-feedback"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>ترتيب قنوات Audio Addons</h3>
+          <p>يُطبّق الترتيب على قنوات <strong>beIN SPORTS</strong> و <strong>ALWAN</strong> المستخرجة من SONIX ADDONS فقط (لا يشمل القنوات الأخرى ولا مصادر M3U).</p>
+        </div>
+        <span class="sa-meta-chip" id="sa-order-count">0 قناة</span>
+      </div>
+      <div class="panel-body">
+        <div class="sa-input-row">
+          <button class="btn btn-soft" id="sa-fetch-channels-btn" type="button">جلب القنوات من الإضافة</button>
+          <input id="sa-add-channel-input" type="text" placeholder="أضف اسم قناة beIN SPORTS أو ALWAN يدوياً...">
+          <button class="btn btn-soft" id="sa-add-channel-btn" type="button">+ إضافة</button>
+        </div>
+        <div class="sa-order-list" id="sa-order-list">
+          <div class="empty">لا يوجد ترتيب مخصص محفوظ حالياً (يُستخدم الترتيب الافتراضي).</div>
+        </div>
+        <div class="sa-actions">
+          <button class="btn btn-primary" id="sa-save-order-btn" type="button">حفظ ترتيب القنوات</button>
+          <button class="btn btn-soft" id="sa-reset-order-btn" type="button">إعادة الترتيب الافتراضي</button>
+        </div>
+        <div class="sa-feedback" id="sa-order-feedback"></div>
+      </div>
+    </section>
+  </div>
+</section><section class="page" id="page-activity"><div class="welcome"><div><h2>سجل النشاط</h2><p>سجل العمليات التي تمت على النظام.</p></div></div><section class="panel"><div class="panel-body activity" id="activity-list"><div class="empty">جارٍ التحميل…</div></div></section></section>
+</main></div>
+ 
+<div id="audio-m3u-backdrop" class="theme-editor-backdrop" aria-hidden="true">
+  <section class="theme-editor" role="dialog" aria-modal="true" aria-labelledby="audio-m3u-title">
+    <div class="theme-editor-head"><div><h2 id="audio-m3u-title">إعداد الصوتيات M3U</h2><p id="audio-m3u-device-label">ربط قائمة الصوت بهذا الجهاز</p></div><button class="btn btn-soft" id="audio-m3u-close" type="button">إغلاق</button></div>
+    <form id="audio-m3u-form">
+      <input id="audio-m3u-device-id" type="hidden">
+      <div class="field"><label for="audio-m3u-url">رابط قائمة الصوت M3U</label><input id="audio-m3u-url" type="url" maxlength="4096" required placeholder="https://provider.example/get.php?..."></div>
+      <p class="muted" style="font-size:12px;line-height:1.8">سيُربط الرابط بهذا الجهاز فقط. لا يظهر الرابط في جدول الأجهزة، ويُرسل إلى التطبيق عند طلب مزامنة مصادر الصوت.</p>
+      <div class="theme-editor-actions"><button class="btn btn-soft" id="audio-m3u-cancel" type="button">إلغاء</button><button class="btn btn-primary" id="audio-m3u-save" type="submit">حفظ رابط M3U</button></div>
+      <div class="error" id="audio-m3u-error"></div>
+    </form>
   </section>
-
-  <!-- النشاط -->
-  <section class="block" id="activity">
-    <div class="block-head">
-      <div class="block-title"><span class="dot"></span> آخر النشاطات</div>
-    </div>
-    <div class="block-body">
-      <p class="empty-note">
-        تسجيل عمليات إضافة الأجهزة وتجديد الاشتراكات وتغيير الهوست والحظر.
-      </p>
-    </div>
+</div>
+<div id="theme-editor-backdrop" class="theme-editor-backdrop" aria-hidden="true">
+  <section class="theme-editor" role="dialog" aria-modal="true" aria-labelledby="theme-editor-title">
+    <div class="theme-editor-head"><div><h2 id="theme-editor-title">تصميم ثيم</h2><p>اضبط لوحة الألوان الكاملة للتطبيق</p></div><button class="btn btn-soft" id="theme-editor-close" type="button">إغلاق</button></div>
+    <form id="theme-editor-form">
+      <label for="theme-editor-name">اسم الثيم</label>
+      <input id="theme-editor-name" type="text" maxlength="80" required>
+      <div id="theme-editor-fields" class="theme-editor-grid"></div>
+      <div class="theme-editor-actions"><button class="btn btn-soft" id="theme-editor-cancel" type="button">إلغاء</button><button class="btn btn-primary" id="theme-editor-save" type="submit">حفظ لوحة الألوان</button></div>
+    </form>
   </section>
-
-  <footer class="page-foot">
-    NOVA CONTROL © 2026 — جميع الحقوق محفوظة
-  </footer>
-
-</main>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script>
-(()=> {
-const sb=window.supabase.createClient("https://ganqdgstfriegfwainoz.supabase.co","sb_publishable_yOn2frVZ8pJlzscXrzwZpw_8BeGXa1L");
-const $=s=>document.querySelector(s), esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const dt=v=>v?new Date(v).toLocaleDateString("ar"):"—";let devices=[],plans=[],servers=[],releases=[];
-async function api(action,payload={}){const {data,error}=await sb.functions.invoke("admin-api",{body:{action,payload}});if(error)throw error;if(data?.error)throw Error(data.error+(data.detail?": "+data.detail:""));return data?.data??data;}
-async function load(){
-const s=await api("dashboard.summary"),n=[s.devices,s.activeDevices,s.expiredSubscriptions,s.activeServers];
-document.querySelectorAll(".stat-value").forEach((e,i)=>e.textContent=Number(n[i]??0).toLocaleString("en-US"));
-devices=await api("devices.list");plans=await api("plans.list");servers=await api("servers.list");releases=await api("releases.list");
-$("#deviceRows").innerHTML=devices.length?devices.map(d=>{const sub=(d.subscriptions||[]).find(x=>x.status==="active"),host=(d.device_server_assignments||[])[0]?.servers?.name||"—",st=d.status==="blocked"?"محظور":d.status==="revoked"?"ملغي":sub&&new Date(sub.ends_at)<new Date()?"منتهي":"نشط",cl=st==="نشط"?"pill-ok":st==="محظور"||st==="ملغي"?"pill-bad":"pill-warn";return '<tr><td class="mono">'+esc(d.device_uid)+'</td><td>'+esc(d.device_name||d.model||d.platform)+'</td><td>'+esc(host)+'</td><td><span class="pill '+cl+'">'+st+'</span></td><td>'+dt(sub?.ends_at)+'</td><td><div style="display:flex;gap:6px;flex-wrap:wrap"><button data-block="'+esc(d.id)+'">'+(d.status==="blocked"?"رفع الحظر":"حظر")+'</button><button data-reset-token="'+esc(d.id)+'">إعادة تهيئة رمز الأمان</button></div></td></tr>'}).join(""):'<tr><td colspan="6">لا توجد أجهزة مسجلة بعد</td></tr>';
-$("#deviceRows").querySelectorAll("[data-block]").forEach(b=>b.onclick=async()=>{const d=devices.find(x=>x.id===b.dataset.block);if(!d)return;if(!confirm("تأكيد تغيير حالة الجهاز؟"))return;await api("devices.update",{id:d.id,status:d.status==="blocked"?"active":"blocked"});await load();});
-$("#deviceRows").querySelectorAll("[data-reset-token]").forEach(b=>b.onclick=async()=>{const d=devices.find(x=>x.id===b.dataset.resetToken);if(!d)return;const deviceLabel=d.device_code||d.device_uid;if(!confirm("تأكيد إعادة تهيئة رمز الأمان للجهاز:\n"+deviceLabel+"\n\nسيتم مسح بصمة الرمز الحالية فقط، وسيصدر التطبيق رمزاً جديداً عند الاتصال التالي. لن تتغير حالة الجهاز أو الاشتراك أو الهوست."))return;try{await api("devices.reset_token",{id:d.id});await load();alert("تمت إعادة تهيئة رمز الأمان للجهاز "+deviceLabel+" بنجاح.")}catch(e){alert(e.message)}});
-$("#subscriptions tbody").innerHTML=devices.flatMap(d=>(d.subscriptions||[]).map(x=>({d,x}))).map(({d,x})=>'<tr><td class="mono">'+esc(d.device_uid)+'</td><td>'+esc(x.subscription_plans?.name||"اشتراك")+'</td><td>'+dt(x.starts_at)+'</td><td>'+dt(x.ends_at)+'</td><td>'+esc(x.status)+'</td></tr>').join("")||'<tr><td colspan="5">لا توجد اشتراكات</td></tr>';
-$(".hosts").innerHTML=servers.map(s=>'<div class="host-card"><div class="host-head"><div class="host-name">'+esc(s.name)+'</div><span class="pill '+(s.is_active?"pill-ok":"pill-warn")+'">'+(s.is_active?"نشط":"متوقف")+'</span></div><div class="host-url">'+esc(s.server_url)+'</div><div class="host-meta">'+esc(s.region||"")+' <span class="host-devices">أولوية '+esc(s.priority)+'</span></div></div>').join("")||'<p class="empty-note">لا توجد هوستات</p>';
+(()=>{const sb=window.supabase.createClient("https://ganqdgstfriegfwainoz.supabase.co","sb_publishable_yOn2frVZ8pJlzscXrzwZpw_8BeGXa1L");const $=s=>document.querySelector(s),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));const date=v=>v?new Date(v).toLocaleDateString("ar"): "—";let devices=[],plans=[],servers=[],themes=[],messages=[],releases=[],summary=null,sonixAddonConfig=null,saOrderItems=[];
+async function api(action,payload={}){const {data,error}=await sb.functions.invoke("admin-api",{body:{action,payload}});if(error)throw error;if(data?.error)throw Error(data.error+(data.detail?": "+data.detail:""));return data?.data??data}
+function showPage(name){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id==="page-"+name));document.querySelectorAll(".nav button[data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===name));const labels={overview:"نظرة عامة",devices:"إدارة الأجهزة",subscriptions:"الاشتراكات",servers:"إدارة السيرفرات",themes:"ثيمات التطبيق",messages:"الرسائل المركزية",activity:"سجل النشاط",updates:"تحديثات التطبيق","sonix-addons":"Sonix addons"};$("#page-title").textContent=labels[name]||"SONIX CONTROL"}
+const themeColorFields=[["accent","اللون الأساسي"],["background","الخلفية الرئيسية"],["backgroundTop","أعلى الخلفية"],["backgroundBottom","أسفل الخلفية"],["panel","اللوحات"],["surface","الأسطح الداخلية"],["card","البطاقات الزجاجية"],["selected","العنصر المحدد"],["border","الحدود"],["focus","إطار التركيز"],["text","النص الرئيسي"],["textSecondary","النص الثانوي"],["muted","النص الخافت"],["danger","التنبيهات"],["success","النجاح"],["waveOne","اللمسة الزخرفية الأولى"],["waveTwo","اللمسة الزخرفية الثانية"]];const themePaletteDefaults={"accent":"#D5A64B","background":"#0B1118","backgroundTop":"#111D2B","backgroundBottom":"#1A2A3A","panel":"#172331","surface":"#202E3D","card":"#172638","selected":"#2A3B4E","border":"#53677E","focus":"#8FB8E8","text":"#F7F9FC","textSecondary":"#C2CBD4","muted":"#8998A9","danger":"#E05252","success":"#35B779","waveOne":"#397D82","waveTwo":"#B8894A"};let editingThemeId=null;
+function openThemeEditor(theme){editingThemeId=theme?.id||null;const palette={...themePaletteDefaults,...(theme?.palette||{})};$("#theme-editor-title").textContent=editingThemeId?"تعديل الثيم":"إنشاء ثيم جديد";$("#theme-editor-name").value=theme?.name||"ثيم SONIX جديد";$("#theme-editor-fields").innerHTML=themeColorFields.map(([key,label])=>'<div class="theme-color-field"><label for="theme-color-'+key+'">'+label+'</label><input id="theme-color-'+key+'" data-theme-color="'+key+'" type="color" value="'+(/^#[0-9a-fA-F]{6}$/.test(palette[key]||"")?palette[key]:"#777777")+'"></div>').join("");$("#theme-editor-backdrop").classList.add("open");$("#theme-editor-backdrop").setAttribute("aria-hidden","false");}
+function closeThemeEditor(){$("#theme-editor-backdrop").classList.remove("open");$("#theme-editor-backdrop").setAttribute("aria-hidden","true");editingThemeId=null;}
+async function load(){summary=await api("dashboard.summary");devices=await api("devices.list");plans=await api("plans.list");servers=await api("servers.list");themes=await api("themes.list");messages=await api("messages.list");releases=await api("releases.list");try{sonixAddonConfig=await api("sonix_addons.get")}catch(e){sonixAddonConfig=null;saSetFeedback("#sa-url-feedback","ملاحظة: تعذر جلب إعدادات Sonix addons: "+e.message,"err")}$("#message-device").innerHTML=devices.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.device_name||d.device_code||d.device_uid)+'</option>').join("");$("#stat-devices").textContent=Number(summary.devices||0).toLocaleString("en");$("#stat-active").textContent=Number(summary.activeDevices||0).toLocaleString("en");$("#stat-expired").textContent=Number(summary.expiredSubscriptions||0).toLocaleString("en");$("#stat-servers").textContent=Number(summary.activeServers||0).toLocaleString("en");
+const deviceRows=devices.map(d=>{const sub=(d.subscriptions||[]).find(x=>x.status==="active"),assignments=(d.device_server_assignments||[]).filter(x=>x.servers),host=assignments.map(x=>x.servers.name).join("، ")||"—",status=d.status==="blocked"?"محظور":d.status==="revoked"?"ملغي":sub&&new Date(sub.ends_at)<new Date()?"منتهي":"نشط",cls=status==="نشط"?"":status==="محظور"||status==="ملغي"?"bad":"warn";return {d,sub,assignments,host,status,cls}});
+const rowHtml=x=>{
+ const audioSource=Array.isArray(x.d.device_audio_sources)?x.d.device_audio_sources[0]:x.d.device_audio_sources;
+ const hasAudio=Boolean(audioSource&&audioSource.m3u_url);
+ return '<tr data-device-uid="'+esc(x.d.device_uid)+'" data-last-seen="'+esc(x.d.last_seen_at||"")+'"><td class="mono" title="المعرّف الداخلي: '+esc(x.d.device_uid)+'">'+esc(x.d.device_code||x.d.device_uid)+'</td><td><div class="inline-assignment"><span class="pill '+(hasAudio?'':'warn')+'">'+(hasAudio?'M3U مضاف':'غير مضبوط')+'</span></div><div class="assignment-controls"><button class="btn btn-soft" data-audio-m3u="'+esc(x.d.id)+'">'+(hasAudio?'تعديل M3U':'إضافة M3U')+'</button>'+(hasAudio?'<button class="btn btn-danger" data-audio-m3u-delete="'+esc(x.d.id)+'">حذف</button>':'')+'</div></td><td>'+esc(x.d.device_name||x.d.model||x.d.platform)+'</td><td>'+esc(x.d.platform)+'</td><td>'+date(x.d.last_seen_at)+'</td><td><div class="inline-assignment">'+x.assignments.map(a=>'<span class="pill">'+esc(a.servers.name)+' <button type="button" title="إلغاء التخصيص" data-unassign-device="'+esc(x.d.id)+'" data-unassign-server="'+esc(a.server_id)+'">×</button></span>').join("")+'<span class="muted">'+(x.assignments.length?"":"—")+'</span></div><div class="assignment-controls"><select data-server-choice="'+esc(x.d.id)+'"><option value="">اختر سيرفراً</option>'+servers.filter(s=>s.is_active&&!x.assignments.some(a=>a.server_id===s.id)).map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join("")+'</select><button class="btn btn-soft" data-assign-device="'+esc(x.d.id)+'">تخصيص</button></div></td><td><span class="pill '+x.cls+'">'+x.status+'</span></td><td>'+date(x.sub?.ends_at)+'</td><td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-soft" data-toggle="'+esc(x.d.id)+'">'+(x.d.status==="blocked"?"رفع الحظر":"حظر")+'</button><button class="btn btn-danger" data-reset-token="'+esc(x.d.id)+'">إعادة تهيئة رمز الأمان</button></div></td></tr>';
+};
+$("#device-rows").innerHTML=deviceRows.map(rowHtml).join("")||'<tr><td colspan="9" class="empty">لا توجد أجهزة مسجلة</td></tr>';filterDevices();
+$("#overview-devices").innerHTML=deviceRows.slice(0,6).map(x=>'<tr><td class="mono" title="المعرّف الداخلي: '+esc(x.d.device_uid)+'">'+esc(x.d.device_code||x.d.device_uid)+'</td><td>'+esc(x.d.device_name||x.d.platform)+'</td><td><span class="pill '+x.cls+'">'+x.status+'</span></td></tr>').join("")||'<tr><td colspan="3" class="empty">لا توجد أجهزة بعد</td></tr>';
+$("#subscription-rows").innerHTML=devices.flatMap(d=>(d.subscriptions||[]).map(x=>({d,x}))).map(({d,x})=>'<tr><td class="mono" title="المعرّف الداخلي: '+esc(d.device_uid)+'">'+esc(d.device_code||d.device_uid)+'</td><td>'+esc(x.subscription_plans?.name||"اشتراك")+'</td><td>'+date(x.starts_at)+'</td><td>'+date(x.ends_at)+'</td><td>'+esc(x.status)+'</td></tr>').join("")||'<tr><td colspan="5" class="empty">لا توجد اشتراكات</td></tr>';
+$("#server-grid").innerHTML=servers.map(s=>'<article class="server-card"><h4>'+esc(s.name)+' <span class="pill '+(s.is_active?"":"warn")+'">'+(s.is_active?"نشط":"متوقف")+'</span></h4><div class="server-url">'+esc(s.server_url)+'</div><div class="server-meta"><span>'+esc(s.region||"بدون منطقة")+'</span><span>أولوية '+esc(s.priority)+'</span></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn btn-soft" data-edit-server="'+esc(s.id)+'">تعديل</button><button class="btn btn-soft" data-toggle-server="'+esc(s.id)+'">'+(s.is_active?"إيقاف":"تفعيل")+'</button></div></article>').join("")||'<div class="empty">لا توجد سيرفرات مسجلة.</div>';
+const presetThemes=themes.filter(t=>Number(t.sort_order)>=10&&Number(t.sort_order)<=19);const presetKeys=["background","panel","accent","focus","success","text","border","selected"];const atmosphereLabels={"royal-navy":"مخمل ملكي · ذهبي","celestial-cyan":"وهج سماوي · زجاجي","ruby-velvet":"مخمل ياقوتي","pearl-marble":"رخام لؤلؤي فاتح","emerald-palace":"زمرد وقصور","midnight-sapphire":"ياقوت ليلي","carrara-marble":"رخام كارارا فاتح","imperial-amethyst":"أرجوان إمبراطوري","imperial-bronze":"برونز معتّق","black-onyx":"أونيكس معدني"};$("#preset-theme-grid").innerHTML=presetThemes.map(t=>{const p=t.palette||{};const validColor=v=>/^#[0-9a-fA-F]{6}$/.test(v||"")?v:"#777777";const swatches=presetKeys.map((k,i)=>{const fill=i===0?"linear-gradient(145deg,"+validColor(p.backgroundTop)+","+validColor(p.background)+","+validColor(p.backgroundBottom)+")":validColor(p[k]);return '<i title="'+(i===0?"تدرج الخلفية":k)+'" style="background:'+fill+'"></i>'}).join("");const style='--preset-bg1:'+validColor(p.backgroundTop)+';--preset-bg2:'+validColor(p.background)+';--preset-bg3:'+validColor(p.backgroundBottom)+';--preset-accent:'+validColor(p.accent)+';--preset-glow:'+validColor(p.waveOne)+';--preset-text:'+validColor(p.text)+';--preset-border:'+validColor(p.border);const mood=atmosphereLabels[p.atmosphere]||"تدرج لوني فاخر";return '<article class="manage-card preset-card '+(t.is_default?"is-default":"")+'" data-atmosphere="'+esc(p.atmosphere||"")+'" style="'+style+'"><div class="message-meta"><span class="pill">تصميم حصري</span><span class="pill">'+esc(mood)+'</span>'+(t.is_default?'<span class="pill">مطبق حالياً</span>':"")+'</div><h3 style="margin-top:10px">'+esc(t.name)+'</h3><div class="preset-scene"><span></span><i></i><b></b></div><div class="preset-swatches">'+swatches+'</div><p class="preset-note">'+(t.is_default?"الثيم الافتراضي الحالي":"خلفية متعددة الطبقات وتفاصيل لونية مستقلة")+'</p><div class="theme-actions"><button class="btn '+(t.is_default?"btn-soft":"btn-primary")+'" data-apply-preset="'+esc(t.id)+'" '+(t.is_default?"disabled":"")+'>'+(t.is_default?"مطبق حالياً":"تطبيق هذا الثيم")+'</button></div></article>';}).join("")||'<div class="empty">تعذر تحميل الثيمات الجاهزة.</div>';
+$("#theme-grid").innerHTML=themes.filter(t=>!(Number(t.sort_order)>=10&&Number(t.sort_order)<=19)).map(t=>{const p=t.palette||{};const colors=themeColorFields;return '<article class="manage-card"><h3>'+esc(t.name)+' '+(t.is_default?'<span class="pill">افتراضي</span>':'')+'</h3><div class="message-meta"><span class="pill '+(t.is_active?'':'warn')+'">'+(t.is_active?'نشط':'متوقف')+'</span><span>ترتيب '+esc(t.sort_order)+'</span></div><div class="color-grid">'+colors.map(([k,label])=>'<div class="color-chip"><i style="background:'+(/^#[0-9a-fA-F]{6}$/.test(p[k]||'')?p[k]:'#777777')+'"></i>'+label+' <b>'+esc(p[k]||'—')+'</b></div>').join('')+'</div><div class="theme-actions"><button class="btn btn-soft" data-edit-theme="'+esc(t.id)+'">تعديل الألوان</button><button class="btn btn-soft" data-default-theme="'+esc(t.id)+'" '+(!t.is_active||t.is_default?'disabled':'')+'>تعيين افتراضي</button><button class="btn btn-soft" data-toggle-theme="'+esc(t.id)+'">'+(t.is_active?'إيقاف':'تفعيل')+'</button></div></article>'}).join('')||'<div class="empty">لا توجد ثيمات مخصصة بعد.</div>';
+$("#message-list").innerHTML=messages.map(m=>'<article class="message-card"><div class="message-meta"><span class="pill '+(m.is_published?'':'warn')+'">'+(m.is_published?'منشورة':'مسودة')+'</span><span>'+ (m.target_type==='device'?'جهاز محدد':'جميع الأجهزة')+'</span><span>'+date(m.publish_at)+'</span><span>'+esc(m.message_type)+'</span></div><h3>'+esc(m.title)+'</h3><p>'+esc(m.body)+'</p><div class="message-actions"><button class="btn btn-soft" data-toggle-message="'+esc(m.id)+'">'+(m.is_published?'إيقاف النشر':'نشر')+'</button><button class="btn btn-soft" data-delete-message="'+esc(m.id)+'">حذف</button></div></article>').join('')||'<div class="empty">لا توجد رسائل.</div>';
+
 const targetSelect=$("#release-target-devices");
-if(targetSelect){const selected=new Set(Array.from(targetSelect.selectedOptions).map(o=>o.value));targetSelect.innerHTML=devices.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.device_uid)+' · '+esc(d.device_name||d.model||d.platform)+'</option>').join("");Array.from(targetSelect.options).forEach(o=>o.selected=selected.has(o.value));}
+if(targetSelect){const selected=new Set(Array.from(targetSelect.selectedOptions).map(o=>o.value));targetSelect.innerHTML=devices.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.device_code||d.device_uid)+' · '+esc(d.device_name||d.model||d.platform)+'</option>').join("");Array.from(targetSelect.options).forEach(o=>o.selected=selected.has(o.value));}
 const releaseRows=$("#releaseRows");
-if(releaseRows){releaseRows.innerHTML=releases.length?releases.map(r=>{const state=r.status==="published"?"منشور":r.status==="disabled"?"متوقف":"مسودة",cls=r.status==="published"?"pill-ok":r.status==="disabled"?"pill-bad":"pill-warn",targets=(r.app_release_targets||[]).length?("أجهزة محددة: "+r.app_release_targets.length):"كل الأجهزة";return '<tr><td class="mono">'+esc(r.version_name)+' · '+esc(r.version_code)+'</td><td>'+esc(r.channel)+'</td><td>'+esc(targets)+'<br>'+esc(r.target_platform)+' / '+esc((r.target_abis||["all"]).join(", "))+'</td><td>'+ (r.update_policy==="mandatory"?"إجباري":"اختياري")+'</td><td><span class="pill '+cls+'">'+state+'</span></td><td>'+dt(r.published_at)+'</td><td>'+(r.status==="draft"?'<button data-release-publish="'+esc(r.id)+'">نشر</button>':'')+(r.status==="published"?'<button data-release-disable="'+esc(r.id)+'">إيقاف</button>':'')+'</td></tr>'}).join(""):'<tr><td colspan="7">لا توجد إصدارات بعد. أنشئ أول إصدار كمسودة.</td></tr>';
-releaseRows.querySelectorAll("[data-release-publish]").forEach(b=>b.onclick=async()=>{if(!confirm("نشر هذا الإصدار للأجهزة المستهدفة؟"))return;try{await api("releases.publish",{id:b.dataset.releasePublish});await load()}catch(e){alert(e.message)}});
+if(releaseRows){releaseRows.innerHTML=releases.length?releases.map(r=>{const state=r.status==="published"?"منشور":r.status==="disabled"?"متوقف":"مسودة",cls=r.status==="published"?"":"warn",targets=(r.app_release_targets||[]).length?("أجهزة محددة: "+r.app_release_targets.length):"كل الأجهزة";return '<tr><td class="mono">'+esc(r.version_name)+' · '+esc(r.version_code)+'</td><td>'+esc(r.channel)+'</td><td>'+esc(targets)+'<br>'+esc(r.target_platform)+' / '+esc((r.target_abis||["all"]).join(", "))+'</td><td>'+(r.update_policy==="mandatory"?"إجباري":"اختياري")+'</td><td><span class="pill '+cls+'">'+state+'</span></td><td>'+date(r.published_at)+'</td><td>'+(r.status==="draft"?'<button data-release-publish="'+esc(r.id)+'">نشر</button>':'')+(r.status==="published"?'<button class="release-stop" data-release-disable="'+esc(r.id)+'">إيقاف</button>':'')+'</td></tr>'}).join(""):'<tr><td colspan="7">لا توجد إصدارات بعد. أنشئ أول إصدار كمسودة.</td></tr>';
+releaseRows.querySelectorAll("[data-release-publish]").forEach(b=>b.onclick=async()=>{if(!confirm("تأكيد نشر هذا الإصدار للأجهزة المستهدفة؟"))return;try{await api("releases.publish",{id:b.dataset.releasePublish});await load()}catch(e){alert(e.message)}});
 releaseRows.querySelectorAll("[data-release-disable]").forEach(b=>b.onclick=async()=>{if(!confirm("إيقاف هذا الإصدار ومنع تقديمه للأجهزة؟"))return;try{await api("releases.disable",{id:b.dataset.releaseDisable});await load()}catch(e){alert(e.message)}});
 }
-$("#activity .block-body").innerHTML=(s.recentActivity||[]).map(x=>'<p class="empty-note">'+esc(x.action)+' · '+esc(x.entity_type)+' · '+dt(x.created_at)+'</p>').join("")||'<p class="empty-note">لا توجد نشاطات بعد</p>';
+
+const logs=summary.recentActivity||[];const html=logs.map(x=>'<div class="activity-item"><span>'+esc(x.action)+' · '+esc(x.entity_type)+'</span><small>'+date(x.created_at)+'</small></div>').join("")||'<div class="empty">لا توجد نشاطات بعد.</div>';$("#overview-activity").innerHTML=html;$("#activity-list").innerHTML=html;renderSonixAddon();
+document.querySelectorAll("[data-audio-m3u]").forEach(b=>b.onclick=()=>{
+ const d=devices.find(x=>x.id===b.dataset.audioM3u);if(!d)return;
+ const existing=Array.isArray(d.device_audio_sources)?d.device_audio_sources[0]:d.device_audio_sources;
+ $("#audio-m3u-device-id").value=d.id;
+ $("#audio-m3u-device-label").textContent="الجهاز: "+(d.device_name||d.device_uid)+" · "+(d.device_code||d.device_uid);
+ $("#audio-m3u-url").value=existing?.m3u_url||"";
+ $("#audio-m3u-error").textContent="";
+ $("#audio-m3u-backdrop").classList.add("open");
+ $("#audio-m3u-backdrop").setAttribute("aria-hidden","false");
+});
+document.querySelectorAll("[data-audio-m3u-delete]").forEach(b=>b.onclick=async()=>{
+ if(!confirm("حذف رابط الصوت M3U لهذا الجهاز؟"))return;
+ try{await api("audio_sources.delete",{device_id:b.dataset.audioM3uDelete});await load()}catch(e){alert(e.message)}
+});
+document.querySelectorAll("[data-toggle]").forEach(b=>b.onclick=async()=>{const d=devices.find(x=>x.id===b.dataset.toggle);if(!d)return;const status=d.status==="blocked"?"active":"blocked";if(!confirm("تأكيد تغيير حالة الجهاز؟"))return;await api("devices.update",{id:d.id,status});await load()});
+document.querySelectorAll("[data-reset-token]").forEach(b=>b.onclick=async()=>{
+ const d=devices.find(x=>x.id===b.dataset.resetToken);if(!d)return;
+ const label=d.device_code||d.device_uid||d.device_name||d.id;
+ if(!confirm("إعادة تهيئة رمز الأمان للجهاز "+label+"؟\nسيتم مسح رمز الأمان الحالي فقط، ولن تتغير حالة الجهاز أو الاشتراك أو السيرفر المخصص."))return;
+ b.disabled=true;const original=b.textContent;b.textContent="جارٍ التنفيذ…";
+ try{await api("devices.reset_token",{id:d.id});alert("تمت إعادة تهيئة رمز الأمان. سيُنشئ التطبيق رمزاً جديداً عند اتصاله القادم.");await load()}
+ catch(e){alert("تعذر إعادة تهيئة رمز الأمان: "+e.message);b.disabled=false;b.textContent=original}
+});
+document.querySelectorAll("[data-edit-server]").forEach(b=>b.onclick=async()=>{const s=servers.find(x=>x.id===b.dataset.editServer);if(!s)return;const name=prompt("اسم السيرفر",s.name);if(name===null)return;const url=prompt("عنوان الاتصال",s.server_url);if(url===null)return;await api("servers.update",{id:s.id,name,server_url:url});await load()});
+document.querySelectorAll("[data-toggle-server]").forEach(b=>b.onclick=async()=>{const s=servers.find(x=>x.id===b.dataset.toggleServer);if(!s)return;await api("servers.update",{id:s.id,is_active:!s.is_active});await load()});
+document.querySelectorAll("[data-assign-device]").forEach(b=>b.onclick=async()=>{const id=b.dataset.assignDevice,select=document.querySelector('[data-server-choice="'+id+'"]');if(!select?.value){alert("اختر سيرفراً أولاً");return}try{await api("devices.assign_server",{device_id:id,server_id:select.value});await load()}catch(e){alert(e.message)}});
+document.querySelectorAll("[data-unassign-device]").forEach(b=>b.onclick=async()=>{if(!confirm("إلغاء تخصيص هذا السيرفر للجهاز؟"))return;try{await api("devices.unassign_server",{device_id:b.dataset.unassignDevice,server_id:b.dataset.unassignServer});await load()}catch(e){alert(e.message)}});
+document.querySelectorAll("[data-edit-theme]").forEach(b=>b.onclick=()=>{const t=themes.find(x=>x.id===b.dataset.editTheme);if(t)openThemeEditor(t)});
+document.querySelectorAll("[data-apply-preset]").forEach(b=>b.onclick=async()=>{const t=themes.find(x=>x.id===b.dataset.applyPreset);if(!t||!t.is_active)return;b.disabled=true;b.textContent="جارٍ الحفظ…";try{await api("themes.set_default",{id:t.id});await load();alert("تم حفظ الثيم "+t.name+" وسيُطبّق على الأجهزة عند المزامنة التالية.")}catch(e){b.disabled=false;b.textContent="تطبيق هذا الثيم";alert(e.message)}});
+document.querySelectorAll("[data-default-theme]").forEach(b=>b.onclick=async()=>{try{await api("themes.set_default",{id:b.dataset.defaultTheme});await load()}catch(e){alert(e.message)}});
+document.querySelectorAll("[data-toggle-theme]").forEach(b=>b.onclick=async()=>{const t=themes.find(x=>x.id===b.dataset.toggleTheme);if(!t)return;if(t.is_default&&t.is_active){alert("عيّن ثيماً افتراضياً آخر قبل إيقاف هذا الثيم.");return}try{await api("themes.update",{id:t.id,is_active:!t.is_active});await load()}catch(e){alert(e.message)}});
+document.querySelectorAll("[data-toggle-message]").forEach(b=>{b.onclick=async()=>{const m=messages.find(x=>x.id===b.dataset.toggleMessage);if(!m)return;try{await api("messages.update",{id:m.id,is_published:!m.is_published});await load()}catch(e){alert(e.message)}}});
+document.querySelectorAll("[data-delete-message]").forEach(b=>{b.onclick=async()=>{if(!confirm("حذف الرسالة؟"))return;try{await api("messages.delete",{id:b.dataset.deleteMessage});await load()}catch(e){alert(e.message)}}});
 }
-async function signedIn(user){
-document.body.classList.add("authenticated");$("#nova-login").style.display="none";
-const chip=$(".user-chip");if(chip){chip.innerHTML='<span class="avatar">N</span>'+esc(user.email)+' · خروج';chip.onclick=async()=>{await sb.auth.signOut();location.reload()};}
-if((user.email||"").toLowerCase()==="kyaniky01@gmail.com"){try{await sb.functions.invoke("bootstrap-owner")}catch(e){console.info("owner bootstrap:",e.message)}}
-try{await load()}catch(e){alert("تعذر تحميل بيانات NOVA: "+e.message);await sb.auth.signOut();location.reload()}
+async function signedIn(user){document.body.classList.add("authenticated");$("#login").style.display="none";$("#admin-email").textContent=user.email||"مشرف النظام";if((user.email||"").toLowerCase()==="kyaniky01@gmail.com"){try{await sb.functions.invoke("bootstrap-owner")}catch(e){console.info("owner bootstrap:",e.message)}}try{await load()}catch(e){alert("تعذر تحميل بيانات لوحة SONIX: "+e.message)}}
+$("#login-form").onsubmit=async e=>{e.preventDefault();const b=e.currentTarget.querySelector("button");b.disabled=true;b.textContent="جارٍ التحقق…";$("#login-error").textContent="";const {data,error}=await sb.auth.signInWithPassword({email:$("#login-email").value.trim(),password:$("#login-password").value});b.disabled=false;b.textContent="تسجيل الدخول إلى اللوحة";if(error){$("#login-error").textContent="تعذر تسجيل الدخول: "+error.message;return}await signedIn(data.user)};
+$("#logout").onclick=async()=>{await sb.auth.signOut();location.reload()};sb.auth.getSession().then(({data})=>{if(data.session)signedIn(data.session.user)});sb.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"||!session){document.body.classList.remove("authenticated");$("#login").style.display="grid"}});
+document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+
+$("#release-form").onsubmit=async e=>{e.preventDefault();const button=$("#release-create"),status=$("#release-form-status");const selected=Array.from($("#release-target-devices").selectedOptions).map(o=>o.value);const payload={version_name:$("#release-version-name").value.trim(),version_code:Number($("#release-version-code").value),channel:$("#release-channel").value,update_policy:$("#release-policy").value,target_platform:$("#release-platform").value,target_abis:[$("#release-abi").value],apk_url:$("#release-apk-url").value.trim(),release_url:$("#release-page-url").value.trim(),sha256:$("#release-sha256").value.trim().toLowerCase(),min_supported_version_code:Number($("#release-min-code").value||0),apk_size_bytes:$("#release-size").value?Number($("#release-size").value):null,target_device_ids:selected,release_notes:$("#release-notes").value};button.disabled=true;button.textContent="جارٍ الحفظ…";status.textContent="";try{await api("releases.create",payload);e.currentTarget.reset();$("#release-min-code").value="0";status.textContent="تم حفظ الإصدار كمسودة. راجعه قبل النشر.";await load()}catch(error){status.textContent="تعذر الحفظ: "+error.message;alert(error.message)}finally{button.disabled=false;button.textContent="حفظ كمسودة"}};
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>showPage(b.dataset.go));
+$("#add-device").onclick=async()=>{const uid=prompt("Device ID");if(!uid)return;const name=prompt("اسم الجهاز")||"";try{await api("devices.create",{device_uid:uid,device_name:name,platform:"android_tv"});await load()}catch(e){alert(e.message)}};
+$("#add-server").onclick=async()=>{const name=prompt("اسم السيرفر الذي سيظهر للعملاء");if(!name)return;const server_url=prompt("عنوان السيرفر (خاص بالإدارة)");if(!server_url)return;try{await api("servers.create",{name,server_url});await load()}catch(e){alert(e.message)}};
+function closeAudioM3uEditor(){$("#audio-m3u-backdrop").classList.remove("open");$("#audio-m3u-backdrop").setAttribute("aria-hidden","true");}
+$("#audio-m3u-close").onclick=closeAudioM3uEditor;
+$("#audio-m3u-cancel").onclick=closeAudioM3uEditor;
+$("#audio-m3u-backdrop").addEventListener("click",e=>{if(e.target.id==="audio-m3u-backdrop")closeAudioM3uEditor()});
+$("#audio-m3u-form").onsubmit=async e=>{
+ e.preventDefault();
+ const device_id=$("#audio-m3u-device-id").value,m3u_url=$("#audio-m3u-url").value.trim(),button=$("#audio-m3u-save");
+ $("#audio-m3u-error").textContent="";
+ if(!/^https?:\/\//i.test(m3u_url)){ $("#audio-m3u-error").textContent="أدخل رابط M3U صحيحاً يبدأ بـ http:// أو https://";return; }
+ button.disabled=true;button.textContent="جارٍ الحفظ…";
+ try{await api("audio_sources.set",{device_id,m3u_url});closeAudioM3uEditor();await load();alert("تم ربط قائمة الصوت بالجهاز بنجاح.");}
+ catch(error){$("#audio-m3u-error").textContent=error.message;}
+ finally{button.disabled=false;button.textContent="حفظ رابط M3U";}
+};
+$("#add-theme").onclick=()=>openThemeEditor(null);$("#theme-editor-close").onclick=closeThemeEditor;$("#theme-editor-cancel").onclick=closeThemeEditor;$("#theme-editor-backdrop").addEventListener("click",e=>{if(e.target.id==="theme-editor-backdrop")closeThemeEditor()});$("#theme-editor-form").onsubmit=async e=>{e.preventDefault();const name=$("#theme-editor-name").value.trim();if(!name){alert("اكتب اسم الثيم");return}const palette={};document.querySelectorAll("[data-theme-color]").forEach(input=>palette[input.dataset.themeColor]=input.value);const button=$("#theme-editor-save");button.disabled=true;button.textContent="جارٍ الحفظ…";try{if(editingThemeId)await api("themes.update",{id:editingThemeId,name,palette});else await api("themes.create",{name,palette,is_active:true});closeThemeEditor();await load()}catch(error){alert(error.message)}finally{button.disabled=false;button.textContent="حفظ لوحة الألوان"}};
+$("#message-target").onchange=()=>{$("#message-device-wrap").hidden=$("#message-target").value!=="device"};
+$("#message-form").onsubmit=async e=>{e.preventDefault();const target=$("#message-target").value,device=$("#message-device").value;if(target==="device"&&!device){alert("اختر الجهاز المستهدف");return}const publishAt=$("#message-publish-at").value;try{await api("messages.create",{title:$("#message-title").value.trim(),body:$("#message-body").value.trim(),message_type:$("#message-type").value,target_type:target,target_device_id:target==="device"?device:null,is_published:$("#message-published").checked,publish_at:publishAt?new Date(publishAt).toISOString():new Date().toISOString()});e.currentTarget.reset();$("#message-published").checked=true;$("#message-device-wrap").hidden=true;await load();alert("تم حفظ الرسالة بنجاح")}catch(error){alert(error.message)}};
+$("#add-subscription").onclick=async()=>{if(!devices.length||!plans.length){alert("أضف جهازاً وخطة اشتراك أولاً");return}const uid=prompt("أدخل رمز الجهاز (10 خانات) أو المعرّف الداخلي");const d=devices.find(x=>x.device_code===uid||x.device_uid===uid);if(!d){alert("الجهاز غير موجود");return}const n=Number(prompt(plans.map((p,i)=>(i+1)+": "+p.name+" ("+p.duration_days+" يوم)").join("\n")+"\nاختر رقم الخطة"));const p=plans[n-1];if(!p)return;try{await api("subscriptions.create",{device_id:d.id,plan_id:p.id});await load()}catch(e){alert(e.message)}};
+$("#device-search").oninput=filterDevices;$("#device-filter").onchange=filterDevices;$("#device-presence-filter").onchange=filterDevices;function filterDevices(){const q=$("#device-search").value.toLowerCase(),f=$("#device-filter").value,p=$("#device-presence-filter").value,now=Date.now(),windows={"24h":86400000,"7d":7*86400000,"30d":30*86400000};$("#device-rows").querySelectorAll("tr[data-device-uid]").forEach(r=>{const text=(r.innerText+" "+(r.dataset.deviceUid||"")).toLowerCase(),status=r.querySelector(".pill")?.textContent||"",seen=Date.parse(r.dataset.lastSeen||""),presenceOk=p==="all"||(Number.isFinite(seen)&&windows[p]&&now-seen<=windows[p]&&now-seen>=-300000);r.hidden=!(text.includes(q)&&(f==="all"||(f==="active"&&status==="نشط")||(f==="blocked"&&status==="محظور")||(f==="revoked"&&status==="ملغي"))&&presenceOk)})}
+
+function saNormalize(v){
+  return String(v??"").trim().replace(/[\u064B-\u065F\u0670]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g," ").trim();
 }
-$("#login-form").onsubmit=async e=>{e.preventDefault();const b=e.currentTarget.querySelector("button");b.disabled=true;b.textContent="جارٍ التحقق...";$("#login-error").textContent="";const {data,error}=await sb.auth.signInWithPassword({email:$("#login-email").value.trim(),password:$("#login-password").value});b.disabled=false;b.textContent="تسجيل الدخول";if(error){$("#login-error").textContent="تعذر تسجيل الدخول: "+error.message;return}await signedIn(data.user)};
-sb.auth.getSession().then(({data})=>{if(data.session)signedIn(data.session.user)});
-sb.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"||!session){document.body.classList.remove("authenticated");$("#nova-login").style.display="grid"}});
-document.querySelectorAll(".btn").forEach(b=>{if(b.textContent.includes("إضافة جهاز"))b.onclick=async()=>{const uid=prompt("Device ID");if(!uid)return;const name=prompt("اسم الجهاز")||"";try{await api("devices.create",{device_uid:uid,device_name:name,platform:"android_tv"});await load()}catch(e){alert(e.message)}};if(b.textContent.includes("إضافة هوست"))b.onclick=async()=>{const name=prompt("اسم الهوست");if(!name)return;const server_url=prompt("رابط الخادم");if(!server_url)return;try{await api("servers.create",{name,server_url});await load()}catch(e){alert(e.message)}};if(b.textContent.includes("إضافة اشتراك"))b.onclick=async()=>{if(!devices.length||!plans.length){alert("أضف جهازاً وخطة أولاً");return}const uid=prompt("أدخل Device ID");const d=devices.find(x=>x.device_uid===uid);if(!d){alert("الجهاز غير موجود");return}const choice=Number(prompt(plans.map((p,i)=>(i+1)+": "+p.name+" ("+p.duration_days+" يوم)").join("\n")+"\nاختر رقم الخطة"));const p=plans[choice-1];if(!p)return;try{await api("subscriptions.create",{device_id:d.id,plan_id:p.id});await load()}catch(e){alert(e.message)}};if(b.textContent.includes("تصدير التقرير"))b.onclick=()=>{const csv=["Device ID,Name,Platform,Status",...devices.map(d=>[d.device_uid,d.device_name||"",d.platform,d.status].map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(","))].join("\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}));a.download="nova-devices.csv";a.click();URL.revokeObjectURL(a.href)}});
-const releaseForm=$("#release-form");
-if(releaseForm)releaseForm.onsubmit=async e=>{e.preventDefault();const button=$("#release-create"),status=$("#release-form-status");button.disabled=true;button.textContent="جارٍ الحفظ...";status.textContent="التحقق من بيانات الإصدار...";const selected=Array.from($("#release-target-devices").selectedOptions).map(o=>o.value);const payload={version_name:$("#release-version-name").value.trim(),version_code:Number($("#release-version-code").value),channel:$("#release-channel").value,update_policy:$("#release-policy").value,target_platform:$("#release-platform").value,target_abis:[$("#release-abi").value],apk_url:$("#release-apk-url").value.trim(),release_url:$("#release-page-url").value.trim(),sha256:$("#release-sha256").value.trim().toLowerCase(),min_supported_version_code:Number($("#release-min-code").value||0),apk_size_bytes:$("#release-size").value?Number($("#release-size").value):null,target_device_ids:selected,release_notes:$("#release-notes").value};try{await api("releases.create",payload);releaseForm.reset();$("#release-min-code").value="0";status.textContent="تم حفظ الإصدار كمسودة. راجعه قبل النشر.";await load()}catch(error){status.textContent="تعذر الحفظ: "+error.message;alert(error.message)}finally{button.disabled=false;button.textContent="حفظ كمسودة"}};
-const search=$("#search");if(search)search.oninput=()=>document.querySelectorAll("#deviceRows tr").forEach(r=>r.style.display=r.innerText.toLowerCase().includes(search.value.toLowerCase())?"":"none");
+function saHasPhrase(words,phrase){
+  if(!phrase.length||words.length<phrase.length)return false;
+  for(let i=0;i<=words.length-phrase.length;i++){let ok=true;for(let j=0;j<phrase.length;j++)if(words[i+j]!==phrase[j]){ok=false;break;}if(ok)return true;}
+  return false;
+}
+const saNonSports=["movie","movies","film","films","cinema","box office","boxoffice","news","اخبار","الاخبار","إخبارية","اخبارية","kids","kid","child","children","baraem","براعم","jeem","جيم","boomerang","dreamworks","junior","cartoon","اطفال","أطفال","drama","دراما","series","serial","episode","episodes","season","vod","مسلسل","مسلسلات","فيلم","افلام","أفلام","حلقة","حلقات","documentary","doc","وثائقي","وثائقية","cooking","gourmet","food","kitchen","طبخ","entertainment","music","lifestyle","travel","outdoor","amc","fox","dtx","crime","life"].map(x=>saNormalize(x).split(/\s+/).filter(Boolean));
+const saBeinId=["bein","be in","بي ان","بين","بيان"].map(x=>saNormalize(x).split(/\s+/).filter(Boolean));
+const saBeinSignals=["sports","sport","beinsports","beinsport","سبورت","سبورتس","رياضة","الرياضية","afc","premium","premuim","max","xtra","extra","nba"].map(x=>saNormalize(x).split(/\s+/).filter(Boolean));
+const saAlwanId=["alwan","al wan","elwan","الوان"].map(x=>saNormalize(x).split(/\s+/).filter(Boolean));
+function saClassifyChannel(name){
+  const n=saNormalize(name);if(!n)return null;
+  const w=n.split(/\s+/).filter(Boolean);if(!w.length)return null;
+  if(/(^| )(s[0-9]{1,2}e[0-9]{1,3}|season [0-9]+ episode [0-9]+|episode [0-9]+)( |$)/.test(n))return null;
+  if(saNonSports.some(p=>saHasPhrase(w,p)))return null;
+  if(saBeinId.some(p=>saHasPhrase(w,p))||w.includes("beinsports")||w.includes("beinsport")){
+    if(saBeinSignals.some(p=>saHasPhrase(w,p)||(p.length===1&&w.some(tok=>tok.replace(/\d+$/,"")===p[0]))))return "bein_sports";
+    return null;
+  }
+  if(saAlwanId.some(p=>saHasPhrase(w,p)))return "alwan";
+  return null;
+}
+function saSetFeedback(id,msg,kind=""){const el=$(id);if(!el)return;el.textContent=msg||"";el.className="sa-feedback"+(kind?" "+kind:"");}
+function renderSonixAddon(){
+  const cfg=sonixAddonConfig;
+  const pill=$("#sa-status-pill"),rev=$("#sa-revision-badge"),upd=$("#sa-updated-at"),clr=$("#sa-cleared-chip"),cur=$("#sa-current-url"),inp=$("#sa-manifest-url"),enableBtn=$("#sa-enable-btn"),disableBtn=$("#sa-disable-btn");
+  if(!cfg){
+    if(pill){pill.className="pill warn";pill.textContent="غير مهيأة"}
+    if(rev)rev.textContent="المراجعة: #—";
+    if(cur)cur.textContent="بانتظار تطبيق ملف الترحيل في Supabase";
+    return;
+  }
+  const isCleared=Boolean(cfg.is_cleared),isEnabled=!isCleared&&Boolean(cfg.is_enabled);
+  if(pill){
+    pill.className="pill "+(isCleared?"bad":isEnabled?"":"warn");
+    pill.textContent=isCleared?"فارغة ومعطّلة":isEnabled?"مفعّلة":"معطّلة";
+  }
+  if(rev)rev.textContent="المراجعة: #"+Number(cfg.revision??1);
+  if(upd)upd.textContent="آخر تحديث: "+(cfg.updated_at?new Date(cfg.updated_at).toLocaleString("ar"):"—");
+  if(clr)clr.textContent="الحالة: "+(isCleared?"تم إفراغ الإضافة وتعطيلها":isEnabled?"تعمل مركزياً":"موقوفة مركزياً");
+  if(cur)cur.textContent=isCleared?"(فارغة — تم إفراغ الرابط وتعطيل الإضافة)":(cfg.manifest_url||"(غير محدد)");
+  if(inp)inp.value=isCleared?"":(cfg.manifest_url||"");
+  if(enableBtn)enableBtn.disabled=isCleared||!cfg.manifest_url||isEnabled;
+  if(disableBtn)disableBtn.disabled=isCleared||!isEnabled;
+  saOrderItems=(Array.isArray(cfg.channel_order)?cfg.channel_order:[]).map(name=>({name:String(name),brand:saClassifyChannel(name)||"bein_sports"}));
+  renderSonixAddonOrder();
+}
+function renderSonixAddonOrder(){
+  const listEl=$("#sa-order-list"),countEl=$("#sa-order-count");
+  if(countEl)countEl.textContent=saOrderItems.length+" قناة";
+  if(!listEl)return;
+  if(!saOrderItems.length){
+    listEl.innerHTML='<div class="empty">لا يوجد ترتيب مخصص محفوظ حالياً (يُستخدم الترتيب الافتراضي).</div>';
+    return;
+  }
+  listEl.innerHTML=saOrderItems.map((item,idx)=>{
+    const brandLabel=item.brand==="alwan"?"ALWAN":"beIN SPORTS";
+    return '<div class="sa-order-item" draggable="true" data-sa-idx="'+idx+'">'+
+      '<span class="sa-order-rank">#'+(idx+1)+'</span>'+
+      '<span class="sa-order-name">'+esc(item.name)+'</span>'+
+      '<span class="sa-order-brand '+(item.brand==="alwan"?"alwan":"")+'">'+brandLabel+'</span>'+
+      '<div class="sa-order-btns">'+
+        '<button type="button" data-sa-act="top" data-sa-idx="'+idx+'" '+(idx===0?"disabled":"")+'>أعلى</button>'+
+        '<button type="button" data-sa-act="up" data-sa-idx="'+idx+'" '+(idx===0?"disabled":"")+'>↑</button>'+
+        '<button type="button" data-sa-act="down" data-sa-idx="'+idx+'" '+(idx===saOrderItems.length-1?"disabled":"")+'>↓</button>'+
+        '<button type="button" data-sa-act="remove" data-sa-idx="'+idx+'">حذف</button>'+
+      '</div>'+
+    '</div>';
+  }).join("");
+  listEl.querySelectorAll("[data-sa-act]").forEach(btn=>btn.onclick=()=>{
+    const idx=Number(btn.dataset.saIdx),act=btn.dataset.saAct;
+    if(act==="top"&&idx>0){const [x]=saOrderItems.splice(idx,1);saOrderItems.unshift(x);}
+    else if(act==="up"&&idx>0){[saOrderItems[idx-1],saOrderItems[idx]]=[saOrderItems[idx],saOrderItems[idx-1]];}
+    else if(act==="down"&&idx<saOrderItems.length-1){[saOrderItems[idx+1],saOrderItems[idx]]=[saOrderItems[idx],saOrderItems[idx+1]];}
+    else if(act==="remove"){saOrderItems.splice(idx,1);}
+    renderSonixAddonOrder();
+  });
+  let dragFromIdx=null;
+  listEl.querySelectorAll(".sa-order-item").forEach(row=>{
+    row.ondragstart=()=>{dragFromIdx=Number(row.dataset.saIdx);row.classList.add("dragging");};
+    row.ondragend=()=>{row.classList.remove("dragging");dragFromIdx=null;};
+    row.ondragover=e=>{e.preventDefault();};
+    row.ondrop=e=>{
+      e.preventDefault();
+      const targetIdx=Number(row.dataset.saIdx);
+      if(dragFromIdx===null||dragFromIdx===targetIdx)return;
+      const [moved]=saOrderItems.splice(dragFromIdx,1);
+      saOrderItems.splice(targetIdx,0,moved);
+      renderSonixAddonOrder();
+    };
+  });
+}
+const saSaveUrlBtn=$("#sa-save-url-btn"),saEnableBtn=$("#sa-enable-btn"),saDisableBtn=$("#sa-disable-btn"),saClearBtn=$("#sa-clear-btn");
+const saFetchChannelsBtn=$("#sa-fetch-channels-btn"),saAddChannelBtn=$("#sa-add-channel-btn"),saSaveOrderBtn=$("#sa-save-order-btn"),saResetOrderBtn=$("#sa-reset-order-btn");
+if(saSaveUrlBtn)saSaveUrlBtn.onclick=async()=>{
+  const raw=($("#sa-manifest-url")?.value||"").trim();
+  if(!/^https?:\/\//i.test(raw)&&!/^stremio:\/\//i.test(raw)){saSetFeedback("#sa-url-feedback","أدخل رابط Manifest صالحاً يبدأ بـ https:// أو http://","err");return;}
+  saSaveUrlBtn.disabled=true;saSetFeedback("#sa-url-feedback","جارٍ حفظ الرابط...");
+  try{sonixAddonConfig=await api("sonix_addons.set_url",{manifest_url:raw});renderSonixAddon();saSetFeedback("#sa-url-feedback","تم حفظ رابط Manifest المركزي (المراجعة #"+sonixAddonConfig.revision+").","ok");}
+  catch(e){saSetFeedback("#sa-url-feedback","تعذر الحفظ: "+e.message,"err");}
+  finally{saSaveUrlBtn.disabled=false;}
+};
+if(saEnableBtn)saEnableBtn.onclick=async()=>{
+  saEnableBtn.disabled=true;saSetFeedback("#sa-url-feedback","جارٍ تفعيل الإضافة...");
+  try{sonixAddonConfig=await api("sonix_addons.set_enabled",{is_enabled:true});renderSonixAddon();saSetFeedback("#sa-url-feedback","تم تفعيل إضافة SONIX ADDONS مركزياً (المراجعة #"+sonixAddonConfig.revision+").","ok");}
+  catch(e){saSetFeedback("#sa-url-feedback","تعذر التفعيل: "+e.message,"err");}
+  finally{renderSonixAddon();}
+};
+if(saDisableBtn)saDisableBtn.onclick=async()=>{
+  if(!confirm("تعطيل إضافة SONIX ADDONS على جميع الأجهزة عند المزامنة؟"))return;
+  saDisableBtn.disabled=true;saSetFeedback("#sa-url-feedback","جارٍ تعطيل الإضافة...");
+  try{sonixAddonConfig=await api("sonix_addons.set_enabled",{is_enabled:false});renderSonixAddon();saSetFeedback("#sa-url-feedback","تم تعطيل إضافة SONIX ADDONS مركزياً (المراجعة #"+sonixAddonConfig.revision+").","ok");}
+  catch(e){saSetFeedback("#sa-url-feedback","تعذر التعطيل: "+e.message,"err");}
+  finally{renderSonixAddon();}
+};
+if(saClearBtn)saClearBtn.onclick=async()=>{
+  if(!confirm("تأكيد إفراغ إضافة SONIX ADDONS وتعطيلها بالكامل؟\nسيتم مسح الرابط المركزي وتعطيل الإضافة نهائياً على الأجهزة دون العودة للرابط الافتراضي."))return;
+  saClearBtn.disabled=true;saSetFeedback("#sa-url-feedback","جارٍ إفراغ الإضافة وتعطيلها...");
+  try{sonixAddonConfig=await api("sonix_addons.clear",{});renderSonixAddon();saSetFeedback("#sa-url-feedback","تم إفراغ الإضافة وتعطيلها مركزياً (المراجعة #"+sonixAddonConfig.revision+").","ok");}
+  catch(e){saSetFeedback("#sa-url-feedback","تعذر الإفراغ: "+e.message,"err");}
+  finally{saClearBtn.disabled=false;}
+};
+if(saFetchChannelsBtn)saFetchChannelsBtn.onclick=async()=>{
+  saFetchChannelsBtn.disabled=true;saSetFeedback("#sa-order-feedback","جارٍ جلب قنوات beIN SPORTS و ALWAN من SONIX ADDONS...");
+  try{
+    const urlInput=($("#sa-manifest-url")?.value||"").trim();
+    const res=await api("sonix_addons.fetch_channels",urlInput?{manifest_url:urlInput}:{});
+    const fetched=Array.isArray(res?.channels)?res.channels:[];
+    const existingKeys=new Set(saOrderItems.map(x=>saNormalize(x.name)));
+    for(const ch of fetched){
+      const key=saNormalize(ch.name);
+      if(!key||existingKeys.has(key))continue;
+      existingKeys.add(key);
+      saOrderItems.push({name:String(ch.name),brand:ch.brand==="alwan"?"alwan":"bein_sports"});
+    }
+    renderSonixAddonOrder();
+    saSetFeedback("#sa-order-feedback","تم جلب "+fetched.length+" قناة (beIN SPORTS و ALWAN). رتّبها ثم اضغط حفظ ترتيب القنوات.","ok");
+  }catch(e){saSetFeedback("#sa-order-feedback","تعذر جلب القنوات: "+e.message,"err");}
+  finally{saFetchChannelsBtn.disabled=false;}
+};
+if(saAddChannelBtn)saAddChannelBtn.onclick=()=>{
+  const inp=$("#sa-add-channel-input"),name=(inp?.value||"").trim();
+  if(!name)return;
+  const brand=saClassifyChannel(name);
+  if(!brand){saSetFeedback("#sa-order-feedback","يُسمح فقط بإضافة قنوات beIN SPORTS الرياضية أو ALWAN.","err");return;}
+  const key=saNormalize(name);
+  if(saOrderItems.some(x=>saNormalize(x.name)===key)){saSetFeedback("#sa-order-feedback","القناة موجودة مسبقاً في قائمة الترتيب.","err");return;}
+  saOrderItems.push({name,brand});
+  if(inp)inp.value="";
+  renderSonixAddonOrder();
+  saSetFeedback("#sa-order-feedback","تمت إضافة القناة إلى القائمة. لا تنس الضغط على حفظ ترتيب القنوات.");
+};
+if(saSaveOrderBtn)saSaveOrderBtn.onclick=async()=>{
+  saSaveOrderBtn.disabled=true;saSetFeedback("#sa-order-feedback","جارٍ حفظ ترتيب القنوات مركزياً...");
+  try{sonixAddonConfig=await api("sonix_addons.set_channel_order",{channel_order:saOrderItems.map(x=>x.name)});renderSonixAddon();saSetFeedback("#sa-order-feedback","تم حفظ ترتيب "+saOrderItems.length+" قناة مركزياً (المراجعة #"+sonixAddonConfig.revision+").","ok");}
+  catch(e){saSetFeedback("#sa-order-feedback","تعذر حفظ الترتيب: "+e.message,"err");}
+  finally{saSaveOrderBtn.disabled=false;}
+};
+if(saResetOrderBtn)saResetOrderBtn.onclick=async()=>{
+  if(!confirm("إعادة ترتيب القنوات إلى الوضع الافتراضي؟"))return;
+  saResetOrderBtn.disabled=true;saSetFeedback("#sa-order-feedback","جارٍ إعادة الترتيب الافتراضي...");
+  try{sonixAddonConfig=await api("sonix_addons.set_channel_order",{channel_order:[]});renderSonixAddon();saSetFeedback("#sa-order-feedback","تمت إعادة الترتيب الافتراضي مركزياً (المراجعة #"+sonixAddonConfig.revision+").","ok");}
+  catch(e){saSetFeedback("#sa-order-feedback","تعذر إعادة الترتيب: "+e.message,"err");}
+  finally{saResetOrderBtn.disabled=false;}
+};
 })();
-</script></body>
-</html>
+</script></body></html>
