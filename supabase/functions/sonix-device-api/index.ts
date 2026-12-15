@@ -11,6 +11,19 @@ const reply = (data: unknown, status = 200) =>
 const fail = (error: string, status = 400, detail?: string) =>
   reply({ error, ...(detail ? { detail } : {}) }, status);
 
+const formatSonixAddonPayload = (row: Record<string, unknown> | null) => {
+  if (!row) return null;
+  const isCleared = Boolean(row.is_cleared);
+  return {
+    manifest_url: isCleared ? null : (row.manifest_url ? String(row.manifest_url) : null),
+    is_enabled: isCleared ? false : Boolean(row.is_enabled),
+    is_cleared: isCleared,
+    channel_order: Array.isArray(row.channel_order) ? row.channel_order.map(String) : [],
+    revision: Number(row.revision ?? 1),
+    updated_at: row.updated_at ?? null,
+  };
+};
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers });
   if (req.method !== "POST") return fail("method_not_allowed", 405);
@@ -118,6 +131,19 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    if (action === "sonix_addons.get") {
+      const { data: addonCfg, error: addonError } = await db
+        .from("sonix_addon_settings")
+        .select("manifest_url,is_enabled,is_cleared,channel_order,revision,updated_at")
+        .eq("id", "sonix_addons")
+        .maybeSingle();
+      if (addonError) return fail("sonix_addons_fetch_failed", 500, addonError.message);
+      return reply({
+        status: "active",
+        sonix_addons: formatSonixAddonPayload(addonCfg),
+      });
+    }
+
     if (action === "audio.sources") {
       const { data, error } = await db.from("device_audio_sources")
         .select("m3u_url,updated_at").eq("device_id", device.id).maybeSingle();
@@ -152,12 +178,14 @@ Deno.serve(async (req: Request) => {
       return reply({ success: true });
     }
 
-    const [{ data: availableServers, error: serverError }, { data: themes, error: themeError }, { data: preference }, { data: receipts, error: receiptError }] = await Promise.all([
+    const [{ data: availableServers, error: serverError }, { data: themes, error: themeError }, { data: preference }, { data: receipts, error: receiptError }, { data: sonixAddonRow, error: sonixAddonError }] = await Promise.all([
       db.from("servers").select("id,name,region,server_url,is_active").eq("is_active", true).order("priority"),
       db.from("app_themes").select("id,name,palette,is_default").eq("is_active", true).order("sort_order"),
       db.from("device_theme_preferences").select("theme_id").eq("device_id", device.id).maybeSingle(),
       db.from("device_message_receipts").select("message_id").eq("device_id", device.id).not("acknowledged_at", "is", null),
+      db.from("sonix_addon_settings").select("manifest_url,is_enabled,is_cleared,channel_order,revision,updated_at").eq("id", "sonix_addons").maybeSingle(),
     ]);
+    if (sonixAddonError) console.error("sonix_addons_sync_fetch_failed", sonixAddonError.message);
     if (serverError || themeError || receiptError) return fail("device_sync_failed", 500, serverError?.message ?? themeError?.message ?? receiptError?.message);
     const acknowledged = new Set((receipts ?? []).map((r: {message_id:string}) => r.message_id));
     const { data: messages, error: messageError } = await db.from("app_messages")
@@ -178,6 +206,7 @@ Deno.serve(async (req: Request) => {
       themes: themes ?? [],
       theme,
       messages: pendingMessages,
+      sonix_addons: formatSonixAddonPayload(sonixAddonRow ?? null),
     });
   } catch (error) {
     console.error("sonix_device_api_error", error);

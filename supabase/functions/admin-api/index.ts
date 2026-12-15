@@ -13,6 +13,207 @@ const reply = (body: unknown, status = 200) =>
 const fail = (error: string, status = 400, detail?: string) =>
   reply({ error, ...(detail ? { detail } : {}) }, status);
 
+
+const SONIX_ADDON_ROW_ID = "sonix_addons";
+const DEFAULT_SONIX_ADDON_MANIFEST_URL = "https://sonix-addons-docker.baby-beamup.club/manifest.json";
+
+function normalizeSonixManifestUrl(raw: unknown): string | null {
+  let trimmed = String(raw ?? "").trim();
+  if (!trimmed) return null;
+  if (/^stremio:\/\//i.test(trimmed)) {
+    trimmed = "https://" + trimmed.slice("stremio://".length);
+  }
+  if (!/^https?:\/\//i.test(trimmed) || trimmed.length < 10 || trimmed.length > 2048) {
+    return null;
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+  if (!parsed.hostname) return null;
+  if (!/\/manifest\.json$/i.test(parsed.pathname)) {
+    parsed.pathname = parsed.pathname.replace(/\/+$/, "") + "/manifest.json";
+  }
+  const normalized = parsed.toString();
+  return normalized.length <= 2048 ? normalized : null;
+}
+
+function isSafePublicAddonUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false;
+    const host = parsed.hostname.trim().toLowerCase().replace(/^\[|\]$/g, "");
+    if (!host || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local")) return false;
+    if (host === "::1" || host.startsWith("fe80:") || host.startsWith("fc") || host.startsWith("fd")) return false;
+    const ipv4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+    if (ipv4) {
+      const a = Number(ipv4[1]);
+      const b = Number(ipv4[2]);
+      if (a === 0 || a === 10 || a === 127) return false;
+      if (a === 169 && b === 254) return false;
+      if (a === 172 && b >= 16 && b <= 31) return false;
+      if (a === 192 && b === 168) return false;
+      if (a === 100 && b >= 64 && b <= 127) return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function normalizeAddonText(value: unknown): string {
+  return String(value ?? "")
+    .trim()
+    .replace(/[ً-ٰٟ]/g, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .toLowerCase()
+    .replace(/[^a-z0-9؀-ۿ]+/g, " ")
+    .trim();
+}
+
+function hasPhraseWords(words: string[], phrase: string[]): boolean {
+  if (!phrase.length || words.length < phrase.length) return false;
+  for (let i = 0; i <= words.length - phrase.length; i++) {
+    let ok = true;
+    for (let j = 0; j < phrase.length; j++) {
+      if (words[i + j] !== phrase[j]) {
+        ok = false;
+        break;
+      }
+    }
+    if (ok) return true;
+  }
+  return false;
+}
+
+const ADDON_NON_SPORTS_PHRASES = [
+  "movie", "movies", "film", "films", "cinema", "box office", "boxoffice",
+  "news", "اخبار", "الاخبار", "إخبارية", "اخبارية",
+  "kids", "kid", "child", "children", "baraem", "براعم", "jeem", "جيم",
+  "boomerang", "dreamworks", "junior", "cartoon", "اطفال", "أطفال",
+  "drama", "دراما", "series", "serial", "episode", "episodes", "season", "vod",
+  "مسلسل", "مسلسلات", "فيلم", "افلام", "أفلام", "حلقة", "حلقات",
+  "documentary", "doc", "وثائقي", "وثائقية",
+  "cooking", "gourmet", "food", "kitchen", "طبخ",
+  "entertainment", "music", "lifestyle", "travel", "outdoor",
+  "amc", "fox", "dtx", "crime", "life",
+].map((p) => normalizeAddonText(p).split(/\s+/).filter(Boolean));
+
+const ADDON_EXCLUDED_GENRES = new Set([
+  "movie", "movies", "film", "films", "news", "kids", "kid", "children", "family",
+  "drama", "series", "serial", "documentary", "doc", "cooking", "food", "lifestyle",
+  "entertainment", "music", "comedy", "action", "horror", "thriller",
+]);
+
+const ADDON_BEIN_IDENTITY = ["bein", "be in", "بي ان", "بين", "بيان"].map((p) =>
+  normalizeAddonText(p).split(/\s+/).filter(Boolean)
+);
+const ADDON_BEIN_SPORTS_SIGNALS = [
+  "sports", "sport", "beinsports", "beinsport",
+  "سبورت", "سبورتس", "رياضة", "الرياضية",
+  "afc", "premium", "premuim", "max", "xtra", "extra", "nba",
+].map((p) => normalizeAddonText(p).split(/\s+/).filter(Boolean));
+const ADDON_ALWAN_IDENTITY = ["alwan", "al wan", "elwan", "الوان"].map((p) =>
+  normalizeAddonText(p).split(/\s+/).filter(Boolean)
+);
+const EPISODE_PATTERN = /(^| )(s[0-9]{1,2}e[0-9]{1,3}|season [0-9]+ episode [0-9]+|episode [0-9]+)( |$)/;
+
+function classifySonixAddonAudioBrand(name: string, genres: string[] = []): "bein_sports" | "alwan" | null {
+  const normName = normalizeAddonText(name);
+  if (!normName) return null;
+  const words = normName.split(/\s+/).filter(Boolean);
+  if (!words.length) return null;
+  if (EPISODE_PATTERN.test(normName)) return null;
+  if (ADDON_NON_SPORTS_PHRASES.some((p) => hasPhraseWords(words, p))) return null;
+
+  const normGenres = genres.map(normalizeAddonText).filter(Boolean);
+  if (normGenres.some((g) => g.split(/\s+/).some((w) => ADDON_EXCLUDED_GENRES.has(w)))) {
+    return null;
+  }
+
+  const hasBein = ADDON_BEIN_IDENTITY.some((p) => hasPhraseWords(words, p)) ||
+    words.includes("beinsports") || words.includes("beinsport");
+  if (hasBein) {
+    const hasSportGenre = normGenres.some((g) =>
+      g.split(/\s+/).some((w) => w === "sport" || w === "sports" || w === "رياضه" || w === "الرياضيه")
+    );
+    if (hasSportGenre) return "bein_sports";
+    const hasSignal = ADDON_BEIN_SPORTS_SIGNALS.some((p) =>
+      hasPhraseWords(words, p) ||
+      (p.length === 1 && words.some((w) => w.replace(/\d+$/, "") === p[0]))
+    );
+    return hasSignal ? "bein_sports" : null;
+  }
+
+  if (ADDON_ALWAN_IDENTITY.some((p) => hasPhraseWords(words, p))) {
+    return "alwan";
+  }
+  return null;
+}
+
+function sanitizeChannelOrderList(rawList: unknown): { ok: boolean; list: string[]; invalid?: string } {
+  if (!Array.isArray(rawList)) return { ok: false, list: [], invalid: "invalid_channel_order_array" };
+  if (rawList.length > 250) return { ok: false, list: [], invalid: "too_many_ordered_channels" };
+  const seen = new Set<string>();
+  const cleaned: string[] = [];
+  for (const item of rawList) {
+    const name = String(item ?? "").trim().slice(0, 120);
+    if (!name) continue;
+    const brand = classifySonixAddonAudioBrand(name, []);
+    if (!brand) {
+      return { ok: false, list: [], invalid: `unsupported_audio_addon_channel:${name}` };
+    }
+    const key = normalizeAddonText(name);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    cleaned.push(name);
+  }
+  return { ok: true, list: cleaned };
+}
+
+function formatSonixAddonRow(row: Record<string, unknown>) {
+  const isCleared = Boolean(row.is_cleared);
+  return {
+    id: String(row.id ?? SONIX_ADDON_ROW_ID),
+    manifest_url: isCleared ? null : (row.manifest_url ? String(row.manifest_url) : null),
+    is_enabled: isCleared ? false : Boolean(row.is_enabled),
+    is_cleared: isCleared,
+    channel_order: Array.isArray(row.channel_order) ? row.channel_order.map(String) : [],
+    revision: Number(row.revision ?? 1),
+    updated_at: row.updated_at ?? null,
+    updated_by: row.updated_by ?? null,
+  };
+}
+
+async function ensureSonixAddonRow(db: ReturnType<typeof createClient>) {
+  const { data: existing, error: fetchError } = await db
+    .from("sonix_addon_settings")
+    .select("*")
+    .eq("id", SONIX_ADDON_ROW_ID)
+    .maybeSingle();
+  if (fetchError) throw new Error(fetchError.message);
+  if (existing) return existing;
+  const { data: created, error: insertError } = await db
+    .from("sonix_addon_settings")
+    .insert({
+      id: SONIX_ADDON_ROW_ID,
+      manifest_url: DEFAULT_SONIX_ADDON_MANIFEST_URL,
+      is_enabled: true,
+      is_cleared: false,
+      channel_order: [],
+      revision: 1,
+    })
+    .select("*")
+    .single();
+  if (insertError) throw new Error(insertError.message);
+  return created;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (!["GET", "POST", "PATCH"].includes(req.method)) return fail("method_not_allowed", 405);
@@ -505,6 +706,151 @@ Deno.serve(async (req: Request) => {
           version_name: data.version_name, version_code: data.version_code,
         });
         return reply({ data });
+      }
+      case "sonix_addons.get": {
+        const row = await ensureSonixAddonRow(db);
+        return reply({ data: formatSonixAddonRow(row) });
+      }
+      case "sonix_addons.set_url": {
+        const denied = requireWrite(); if (denied) return denied;
+        const normalizedUrl = normalizeSonixManifestUrl(payload.manifest_url);
+        if (!normalizedUrl) return fail("invalid_sonix_addon_manifest_url");
+        const current = await ensureSonixAddonRow(db);
+        const nextEnabled = payload.is_enabled !== undefined
+          ? Boolean(payload.is_enabled)
+          : Boolean(current.is_enabled);
+        const { data, error } = await db
+          .from("sonix_addon_settings")
+          .update({
+            manifest_url: normalizedUrl,
+            is_enabled: nextEnabled,
+            is_cleared: false,
+            updated_by: user.id,
+          })
+          .eq("id", SONIX_ADDON_ROW_ID)
+          .select("*")
+          .single();
+        if (error) return fail("sonix_addons_url_save_failed", 400, error.message);
+        await audit("sonix_addons_url_updated", "sonix_addon_settings", SONIX_ADDON_ROW_ID, {
+          manifest_url: normalizedUrl,
+          is_enabled: nextEnabled,
+          revision: data.revision,
+        });
+        return reply({ data: formatSonixAddonRow(data) });
+      }
+      case "sonix_addons.set_enabled": {
+        const denied = requireWrite(); if (denied) return denied;
+        const nextEnabled = Boolean(payload.is_enabled);
+        const current = await ensureSonixAddonRow(db);
+        if (nextEnabled && (Boolean(current.is_cleared) || !current.manifest_url)) {
+          return fail("sonix_addon_url_required", 400, "يجب إدخال رابط Manifest صالح قبل تفعيل الإضافة.");
+        }
+        const { data, error } = await db
+          .from("sonix_addon_settings")
+          .update({
+            is_enabled: nextEnabled,
+            is_cleared: false,
+            updated_by: user.id,
+          })
+          .eq("id", SONIX_ADDON_ROW_ID)
+          .select("*")
+          .single();
+        if (error) return fail("sonix_addons_toggle_failed", 400, error.message);
+        await audit(nextEnabled ? "sonix_addons_enabled" : "sonix_addons_disabled", "sonix_addon_settings", SONIX_ADDON_ROW_ID, {
+          is_enabled: nextEnabled,
+          revision: data.revision,
+        });
+        return reply({ data: formatSonixAddonRow(data) });
+      }
+      case "sonix_addons.clear": {
+        const denied = requireWrite(); if (denied) return denied;
+        await ensureSonixAddonRow(db);
+        const { data, error } = await db
+          .from("sonix_addon_settings")
+          .update({
+            manifest_url: null,
+            is_enabled: false,
+            is_cleared: true,
+            updated_by: user.id,
+          })
+          .eq("id", SONIX_ADDON_ROW_ID)
+          .select("*")
+          .single();
+        if (error) return fail("sonix_addons_clear_failed", 400, error.message);
+        await audit("sonix_addons_cleared", "sonix_addon_settings", SONIX_ADDON_ROW_ID, {
+          revision: data.revision,
+        });
+        return reply({ data: formatSonixAddonRow(data) });
+      }
+      case "sonix_addons.set_channel_order": {
+        const denied = requireWrite(); if (denied) return denied;
+        const parsedOrder = sanitizeChannelOrderList(payload.channel_order);
+        if (!parsedOrder.ok) return fail(parsedOrder.invalid ?? "invalid_channel_order");
+        await ensureSonixAddonRow(db);
+        const { data, error } = await db
+          .from("sonix_addon_settings")
+          .update({
+            channel_order: parsedOrder.list,
+            updated_by: user.id,
+          })
+          .eq("id", SONIX_ADDON_ROW_ID)
+          .select("*")
+          .single();
+        if (error) return fail("sonix_addons_order_save_failed", 400, error.message);
+        await audit("sonix_addons_channel_order_updated", "sonix_addon_settings", SONIX_ADDON_ROW_ID, {
+          count: parsedOrder.list.length,
+          revision: data.revision,
+        });
+        return reply({ data: formatSonixAddonRow(data) });
+      }
+      case "sonix_addons.fetch_channels": {
+        const current = await ensureSonixAddonRow(db);
+        const targetUrl = payload.manifest_url
+          ? normalizeSonixManifestUrl(payload.manifest_url)
+          : (current.is_cleared ? null : normalizeSonixManifestUrl(current.manifest_url));
+        if (!targetUrl) return fail("sonix_addon_url_required", 400, "لا يوجد رابط Manifest مضبوط لجلب القنوات منه.");
+        if (!isSafePublicAddonUrl(targetUrl)) return fail("unsafe_manifest_url");
+        const abortCtrl = new AbortController();
+        const timer = setTimeout(() => abortCtrl.abort(), 12000);
+        try {
+          const manifestResp = await fetch(targetUrl, { signal: abortCtrl.signal });
+          if (!manifestResp.ok) return fail("manifest_fetch_failed", 502, `HTTP ${manifestResp.status}`);
+          const manifestJson = await manifestResp.json();
+          const catalogs = Array.isArray(manifestJson?.catalogs) ? manifestJson.catalogs : [];
+          const tvCatalogs = catalogs.filter((c: Record<string, unknown>) =>
+            String(c?.type ?? "").toLowerCase() === "tv" &&
+            !(Array.isArray(c?.extra) && c.extra.some((e: Record<string, unknown>) => e?.name === "search" && e?.isRequired === true))
+          );
+          const targetCatalog = tvCatalogs.find((c: Record<string, unknown>) => String(c?.id ?? "").toLowerCase() === "vavoo_tv_ar")
+            ?? tvCatalogs.find((c: Record<string, unknown>) => String(c?.id ?? "").toLowerCase() === "vavoo_tv_home_ar")
+            ?? tvCatalogs.find((c: Record<string, unknown>) => String(c?.id ?? "").toLowerCase().endsWith("_ar"))
+            ?? tvCatalogs.find((c: Record<string, unknown>) => /arab|عرب/i.test(String(c?.name ?? "")))
+            ?? tvCatalogs[0];
+          if (!targetCatalog) return fail("arabia_catalog_not_found", 404);
+          const baseUrl = targetUrl.replace(/\/manifest\.json(?:\?.*)?$/i, "").replace(/\/+$/, "");
+          const catUrl = `${baseUrl}/catalog/${encodeURIComponent(String(targetCatalog.type || "tv"))}/${encodeURIComponent(String(targetCatalog.id))}.json`;
+          if (!isSafePublicAddonUrl(catUrl)) return fail("unsafe_catalog_url");
+          const catResp = await fetch(catUrl, { signal: abortCtrl.signal });
+          if (!catResp.ok) return fail("catalog_fetch_failed", 502, `HTTP ${catResp.status}`);
+          const catJson = await catResp.json();
+          const metas = Array.isArray(catJson?.metas) ? catJson.metas : [];
+          const seenNames = new Set<string>();
+          const extracted: Array<{ id: string; name: string; brand: "bein_sports" | "alwan" }> = [];
+          for (const m of metas) {
+            const name = String(m?.name ?? m?.title ?? "").trim();
+            if (!name) continue;
+            const genres = Array.isArray(m?.genres) ? m.genres.map(String) : (Array.isArray(m?.genre) ? m.genre.map(String) : []);
+            const brand = classifySonixAddonAudioBrand(name, genres);
+            if (!brand) continue;
+            const normKey = normalizeAddonText(name);
+            if (seenNames.has(normKey)) continue;
+            seenNames.add(normKey);
+            extracted.push({ id: String(m?.id ?? name), name, brand });
+          }
+          return reply({ data: { channels: extracted, catalog_name: String(targetCatalog.name ?? targetCatalog.id) } });
+        } finally {
+          clearTimeout(timer);
+        }
       }
       case "activity.list": {
         const { data, error } = await db.from("audit_logs").select("*").order("created_at", { ascending: false }).limit(100);
